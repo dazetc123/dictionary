@@ -312,8 +312,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pen);box
 @keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
 .heard{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;box-shadow:var(--sh);animation:rise .3s var(--ease) both;display:flex;flex-direction:column;gap:4px}
 .heard span{font-size:13px;color:var(--mute);font-weight:600}
-.heard q{font-size:20px;font-weight:600;quotes:"“" "”"}
-.heard.live q{color:var(--mute)}
+.heard label{font-size:13px;color:var(--mute);font-weight:600}
+.hrow{display:flex;gap:8px;align-items:center}
+.hrow input{flex:1;min-width:0;font-size:19px;font-weight:600}
+.heard.live .hrow input{color:var(--mute)}
+.hres{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--rule)}
+.hres:empty{display:none}
+.said .spk{vertical-align:middle;margin-left:6px}.hres .ipa{font-size:15px}.hres .slow{align-self:flex-start}
 .said{margin:0;font-size:20px;line-height:1.6}
 .said .m2{color:var(--ok)}.said .m1{color:#b7791f}.said .m0{color:var(--red);text-decoration:underline wavy}
 .selfbox{display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1px dashed var(--rule);border-radius:14px;padding:14px}
@@ -748,12 +753,14 @@ const closePanel=()=>{$("panel").hidden=true};
    Past the cap the page simply falls back to its own checks. Tokens are estimated from text length. */
 const estTok=t=>Math.ceil(String(t||"").length/3);
 function aiToday(){const d=dstr(Date.now());if(st.ai.d!==d)st.ai={d,calls:0,tok:0};return st.ai}
-const aiLeft=()=>Math.max(0,st.aiCap-aiToday().calls);
+const aiLeft=()=>Infinity;
 /* which AI: Claude when the page runs inside Claude; otherwise Gemini with the learner's own key.
    The key lives only in this browser's localStorage: it is never part of the code, the export file or the synced data. */
 const GDEF="gemini-3.5-flash";
 const gKey=()=>{try{return localStorage.getItem("vocab-gkey")||""}catch(e){return ""}};
-const gModel=()=>{let m=GDEF;try{m=localStorage.getItem("vocab-gmodel")||GDEF}catch(e){}return m.trim().replace(/^models\//,"")};
+const gSaved=()=>{try{return (localStorage.getItem("vocab-gmodel")||"").trim().replace(/^models\//,"")}catch(e){return ""}};
+const gModel=()=>gSaved()||GDEF;
+const setModel=m=>{try{localStorage.setItem("vocab-gmodel",m)}catch(e){}};
 /* ask Google which models this key can use for text, and pick a free-tier friendly one (Flash-Lite, then Flash) */
 async function gModels(){
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":gKey()}});
@@ -765,14 +772,30 @@ function bestModel(list){
   const stable=list.filter(n=>!/preview|exp/i.test(n)),pool=stable.length?stable:list;
   return pool.find(n=>/flash-lite/i.test(n)&&/latest/i.test(n))||pool.find(n=>/flash-lite/i.test(n))||pool.find(n=>/flash/i.test(n)&&/latest/i.test(n))||pool.find(n=>/flash/i.test(n))||pool[0]||"";
 }
-const gErrText=e=>(e.status===429?"Hết hạn mức miễn phí, thử lại sau.":e.status===404?"Không tìm thấy model "+gModel()+".":e.status===400||e.status===403?"Google từ chối yêu cầu.":"Không gọi được Gemini.")+(e.message&&e.status?" Chi tiết: "+String(e.message).slice(0,160):"");
+const gErrText=e=>e.status==="slow"?"Gemini trả lời quá chậm (hơn 40 giây). Bấm Lấy danh sách model để chuyển sang Flash-Lite.":(e.status===429?"Hết hạn mức miễn phí, thử lại sau.":e.status===404?"Không tìm thấy model "+gModel()+".":e.status===400||e.status===403?"Google từ chối yêu cầu.":"Không gọi được Gemini.")+(e.message&&e.status?" Chi tiết: "+String(e.message).slice(0,160):"");
 const aiOK=()=>!!smp||!!gKey();
 const aiName=()=>smp?"Claude":gKey()?"Gemini":"";
+/* speed: newer Gemini models "think" before answering, which can take minutes on the free tier.
+   Grading a sentence needs no thinking, so ask for the least thinking the model allows, and give up after 40 s. */
+const thinkFor=m=>/gemini-2\./i.test(m)?{thinkingBudget:0}:/gemini-/i.test(m)?{thinkingLevel:"minimal"}:null;
+let noThink={};try{noThink=JSON.parse(localStorage.getItem("vocab-gnothink")||"{}")}catch(e){}
 async function gemini(prompt,signal){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gModel())}:generateContent`,{method:"POST",signal,
-    headers:{"Content-Type":"application/json","x-goog-api-key":gKey()},
-    body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:.3}})});
-  const j=await r.json().catch(()=>null);
+  if(!gSaved()){try{const b=bestModel(await gModels());if(b)setModel(b)}catch(e){}}
+  const m=gModel(),ac=new AbortController(),to=setTimeout(()=>ac.abort("timeout"),40000);
+  if(signal)signal.addEventListener("abort",()=>ac.abort());
+  const call=async useThink=>{
+    const gc={responseMimeType:"application/json",temperature:.3};const t=useThink&&thinkFor(m);if(t)gc.thinkingConfig=t;
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",signal:ac.signal,
+      headers:{"Content-Type":"application/json","x-goog-api-key":gKey()},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:gc})});
+    return {r,j:await r.json().catch(()=>null)};
+  };
+  let r,j;
+  try{
+    ({r,j}=await call(!noThink[m]));
+    if(!r.ok&&r.status===400&&/think/i.test((j&&j.error&&j.error.message)||"")){noThink[m]=1;try{localStorage.setItem("vocab-gnothink",JSON.stringify(noThink))}catch(e){}({r,j}=await call(false))}
+  }catch(e){clearTimeout(to);if(ac.signal.reason==="timeout"){const x=new Error("timeout");x.status="slow";throw x}throw e}
+  clearTimeout(to);
   if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
   const txt=(((j||{}).candidates||[])[0]||{}).content?.parts?.map(p=>p.text||"").join("")||"";
   return {value:JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g,"")),tokens:(j.usageMetadata||{}).totalTokenCount||0};
@@ -854,22 +877,16 @@ function panelSet(){
   openPanel("Giọng đọc & dữ liệu",`<label class="lb" for="vsel">Giọng đọc</label>
   <div class="row2"><select id="vsel" style="flex:1 1 220px" aria-label="Chọn giọng đọc"></select><button class="btn ghost" id="vtest">Nghe thử</button></div>
   <p class="small">Mặc định chọn giọng nữ Google. Giọng có chữ "(mạng)" đọc qua internet nên có thể trễ một chút; giọng "(máy)" phát ngay.</p>
-  <div class="split"><h3>Gemini API (dùng khi đưa web lên GitHub)</h3>
-  <p class="small">${smp?"Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Dán key lấy từ Google AI Studio. Key chỉ lưu trong trình duyệt này, không nằm trong code, file xuất hay dữ liệu đồng bộ."}</p>
+  <div class="split"><h3>Gemini API</h3>
+  <p class="small">${smp?"Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Dán key lấy từ Google AI Studio."}</p>
   <label class="lb" for="gk">API key</label>
   <div class="row2"><input type="password" id="gk" value="${esc(gKey())}" placeholder="AIza…" autocomplete="off" spellcheck="false" style="flex:1 1 240px" aria-label="Gemini API key"><button class="btn ghost" id="gkShow">Hiện</button></div>
   <label class="lb" for="gm">Tên model</label>
-  <div class="row2"><input id="gm" list="gmList" value="${esc(gModel())}" spellcheck="false" placeholder="${GDEF}" style="flex:1 1 240px" aria-label="Tên model Gemini"><button class="btn ghost" id="gList">Lấy danh sách model</button></div>
+  <div class="row2"><input id="gm" list="gmList" value="${esc(gSaved())}" spellcheck="false" placeholder="Tự chọn Flash-Lite" style="flex:1 1 240px" aria-label="Tên model Gemini"><button class="btn ghost" id="gList">Lấy danh sách model</button></div>
   <datalist id="gmList"></datalist>
-  <p class="small">Tên model phải là mã đầy đủ, ví dụ dạng gemini-…-flash-lite, không phải chữ "Flash". Bấm "Lấy danh sách model" để trang tự hỏi Google và chọn model Flash-Lite hoặc Flash.</p>
+  <p class="small">Để trống thì trang tự chọn model Flash-Lite (nhanh nhất). Muốn đổi, bấm "Lấy danh sách model" rồi chọn trong danh sách.</p>
   <div class="row2"><button class="btn" id="gSave">Lưu</button><button class="btn ghost" id="gTest">Kiểm tra key</button><button class="btn ghost" id="gDel">Xoá key</button><span class="msg" id="gMsg"></span></div>
-  <details class="small"><summary>Cách lấy key an toàn</summary><ol>
-  <li>Vào Google AI Studio, tạo key trong <b>một project riêng, không bật thanh toán</b>: lộ key cũng không bị trừ tiền.</li>
-  <li>Trong Google Cloud Console → Credentials, giới hạn key: API chỉ cho <b>Generative Language API</b>, website chỉ cho <b>tên-bạn.github.io/*</b>.</li>
-  <li>Không dán key vào file index.html hay đưa lên GitHub.</li></ol></details></div>
-  <div class="split"><h3>Giới hạn AI mỗi ngày</h3>
-  <p class="small">AI chỉ được gọi khi chấm câu tự do, tạo bài nghe và tự điền từ mới. Hết lượt thì trang tự chấm bằng câu mẫu. Đặt 0 để tắt hẳn AI.</p>
-  <div class="row2"><input type="number" id="aiCap" min="0" max="200" step="1" value="${st.aiCap}" style="width:7em" aria-label="Số lượt AI mỗi ngày"><span class="small">lượt/ngày · hôm nay đã dùng <b>${aiToday().calls}</b> lượt, khoảng <b>${aiToday().tok}</b> token</span></div></div>
+</div>
   <div class="split"><h3>Dữ liệu &amp; tiến độ</h3><p class="small">${ref?"Tiến độ được lưu vào tài khoản của bạn, mở ở máy khác vẫn còn.":"Tiến độ đang lưu trên trình duyệt này. Dùng Nhập & xuất để chuyển sang máy khác."}</p>
   <p class="small">Đã học ${ALL.filter(learned).length}/${ALL.length} từ · ${Object.keys(st.log).length} ngày có học · ${st.tests.length} bài kiểm tra.</p>
   <button class="btn ghost" id="reset">Xoá toàn bộ tiến độ</button> <span class="msg" id="resetMsg"></span></div>`);
@@ -878,13 +895,13 @@ function panelSet(){
   $("vtest").onclick=()=>say("The nasty judge said my cake was dry.");
   const gm=$("gMsg");
   $("gkShow").onclick=()=>{const k=$("gk");k.type=k.type==="password"?"text":"password";$("gkShow").textContent=k.type==="password"?"Hiện":"Ẩn"};
-  $("gSave").onclick=()=>{try{localStorage.setItem("vocab-gkey",$("gk").value.trim());localStorage.setItem("vocab-gmodel",$("gm").value.trim()||GDEF)}catch(e){}gm.className="msg";gm.textContent=gKey()?"Đã lưu key trên trình duyệt này.":"Đã xoá key."};
+  $("gSave").onclick=()=>{try{localStorage.setItem("vocab-gkey",$("gk").value.trim());localStorage.setItem("vocab-gmodel",$("gm").value.trim().replace(/^models\//,""))}catch(e){}gm.className="msg";gm.textContent=gKey()?"Đã lưu key trên trình duyệt này.":"Đã xoá key."};
   $("gDel").onclick=()=>{try{localStorage.removeItem("vocab-gkey")}catch(e){}$("gk").value="";gm.className="msg";gm.textContent="Đã xoá key."};
   /* fetch the model list; if the typed model is not in it, switch to the best match */
   const fillModels=async()=>{
     const list=await gModels();
     $("gmList").innerHTML=list.map(n=>`<option value="${esc(n)}">`).join("");
-    if(!list.includes(gModel())){const b=bestModel(list);if(b){$("gm").value=b;try{localStorage.setItem("vocab-gmodel",b)}catch(e){}}}
+    if(!list.includes(gSaved())){const b=bestModel(list);if(b){$("gm").value=b;setModel(b)}}
     return list;
   };
   $("gList").onclick=async()=>{
@@ -895,11 +912,13 @@ function panelSet(){
   };
   $("gTest").onclick=async()=>{
     $("gSave").onclick();if(!gKey()){gm.className="msg err";gm.textContent="Chưa có key.";return}
-    gm.className="msg";gm.innerHTML='<span class="dots">Đang thử</span>';
-    try{await fillModels();const g=await gemini('Reply with JSON only: {"ok":true}');gm.className="msg";gm.textContent=g.value&&g.value.ok?"Key dùng được với "+gModel()+".":"Gemini trả lời lạ, thử model khác."}
-    catch(e){gm.className="msg err";gm.textContent=gErrText(e)}
+    gm.className="msg";gm.textContent="Đang hỏi Google…";
+    const t0=Date.now();let tick=0;
+    try{await fillModels();tick=setInterval(()=>{gm.textContent=`Đang thử ${gModel()}… ${Math.round((Date.now()-t0)/1000)} giây`},500);
+      const g=await gemini('Reply with JSON only: {"ok":true}');clearInterval(tick);
+      gm.className="msg";gm.textContent=g.value&&g.value.ok?`Key dùng được với ${gModel()} (${((Date.now()-t0)/1000).toFixed(1)} giây).`:"Gemini trả lời lạ, thử model khác."}
+    catch(e){clearInterval(tick);gm.className="msg err";gm.textContent=gErrText(e)}
   };
-  $("aiCap").onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));e.target.value=v;st.aiCap=v;save()};
   let armed=0;
   $("reset").onclick=()=>{
     if(Date.now()-armed>4000){armed=Date.now();$("reset").textContent="Bấm lần nữa để xoá";return}
@@ -1244,7 +1263,7 @@ function render(){
   }
   const s=$("stage");s.className="q";s.innerHTML=h;
   $("stageWrap").scrollTop=0;
-  if(SPK_K.includes(T.k)){go.textContent=L.test?"Trả lời":"Tiếp tục";go.disabled=!!L.test;sk.hidden=!L.test}
+  if(SPK_K.includes(T.k)){go.textContent="Kiểm tra";go.disabled=!!$("hText");sk.hidden=false}
   L.tp=LISK.includes(T.k)?1:0;updTp();
   const inp=$("ans")||$("sent");if(inp){inp.addEventListener("input",()=>{go.disabled=!inp.value.trim()});setTimeout(()=>inp.focus(),60)}
 }
@@ -1337,7 +1356,11 @@ function check(skip){
     inp.classList.add(ok?"okin":"badin");
     return result(ok,near);
   }
-  if(SPK_K.includes(T.k)){if(skip||L.test){micStop(true);result(false,false,"Bỏ qua câu này","",L.acc||"(bỏ qua)")}else main2();return}
+  if(SPK_K.includes(T.k)){
+    if(!skip&&$("hText"))return spkCheck();
+    micStop(true);if(L.test)return result(false,false,"Bỏ qua câu này","",($("hText")&&$("hText").value.trim())||"(bỏ qua)");
+    return main2();
+  }
   return checkWrite(skip);
 }
 /* writing tasks: everything that can be judged on the page is judged here, so AI is only asked about real sentences */
@@ -1554,7 +1577,7 @@ let dictA=null,dictSt="wait",srBlocked=false,srWhy="",recOn=false,rec=null,dStop
 const canMic=()=>!!dictA||(!!SRC&&!srBlocked);
 const MICI='<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
 function micUI(T){
-  if(canMic())return `<div class="micbox"><button class="mic" id="mic" aria-label="Bấm để nói">${MICI}</button><span class="small" id="micst">Bấm micro rồi nói${L.test?" · được nói 2 lần":""}</span></div><div class="heard" id="heard" hidden></div>`;
+  if(canMic())return `<div class="micbox"><button class="mic" id="mic" aria-label="Bấm để nói">${MICI}</button><span class="small" id="micst">Bấm micro rồi nói${L.test?" · được nói 2 lần":""}</span></div>${heardBox()}`;
   const hidden=T.k==="srecall"||T.k==="strans";
   const why=`Đọc chính tả của Claude: ${dictSt==="wait"?"đang chờ":"không có ở trang này"} · Nhận giọng nói của trình duyệt: ${!SRC?"trình duyệt không hỗ trợ":srWhy?"bị chặn ("+srWhy+")":"chưa thử"}`;
   return `<div class="selfbox"><p class="small">Thiết bị này chưa nhận được giọng nói ở đây. Hãy nói to${hidden?", bấm Xem đáp án,":""} rồi tự chấm.</p>
@@ -1582,7 +1605,7 @@ function micStart(){
     rec=new SRC();rec.lang=(voice&&/^en/i.test(voice.lang)?voice.lang:"en-US");rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
     rec.onresult=e=>{let f="",p="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript+" ";else p+=r[0].transcript}L.acc=f.trim();showHeard((f+p).trim(),true)};
     rec.onerror=e=>{recOn=false;if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){srBlocked=true;srWhy=e.error;render()}else setMic("off",e.error==="no-speech"?"Chưa nghe thấy gì, thử lại nhé.":"Không nghe rõ, thử lại nhé.")};
-    rec.onend=()=>{const was=recOn;recOn=false;setMic("off","Bấm micro để nói lại");if(L&&L.acc)evalSpeech(L.acc);else if(was)setMic("off","Chưa nghe thấy gì, thử lại nhé.")};
+    rec.onend=()=>heardDone(recOn);
     rec.start();recOn=true;setMic("on","Đang nghe… cứ nói, máy tự dừng khi bạn ngừng");
   }catch(e){srBlocked=true;srWhy="lỗi khởi động";render()}
 }
@@ -1594,10 +1617,23 @@ function onDictReady(d){
   try{
     d.onPartial(({text})=>{if(recOn&&L){L.part=text;showHeard((L.acc+" "+text).trim(),true)}});
     d.onFinal(({text})=>{if(!L)return;L.acc=(L.acc+" "+text).trim();L.part="";showHeard(L.acc,true);clearTimeout(dStopT);dStopT=setTimeout(()=>micStop(),1300)});
-    d.onState(({state})=>{if(state==="idle"&&L&&SPK_K.includes((L.t&&L.t[L.i]||{}).k)){const was=recOn;recOn=false;setMic("off","Bấm micro để nói lại");if(L.acc)evalSpeech(L.acc);else if(was)setMic("off","Chưa nghe thấy gì, thử lại nhé.")}});
+    d.onState(({state})=>{if(state==="idle"&&L&&SPK_K.includes((L.t&&L.t[L.i]||{}).k))heardDone(recOn)});
   }catch(e){}
 }
-function showHeard(text,live){const h=$("heard");if(!h)return;h.hidden=false;h.innerHTML=`<span>Máy nghe được</span><q>${esc(text||"…")}</q>`;h.classList.toggle("live",!!live)}
+/* what the machine heard goes into a box the learner can fix; nothing is graded until they press Kiểm tra */
+const heardBox=()=>`<div class="heard" id="heard"><label for="hText">Máy nghe được · nghe sai thì sửa lại</label>
+  <div class="hrow"><input id="hText" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Bấm micro rồi nói, hoặc gõ vào đây"><button class="btn ghost" id="hCheck" hidden>Kiểm tra lại</button></div><div class="hres" id="hRes"></div></div>`;
+function hSync(){const v=!!($("hText")&&$("hText").value.trim());const b=$("hCheck");if(b)b.disabled=!v;if(L&&L.phase==="ask")$("go").disabled=!v}
+function showHeard(text,live){const i=$("hText"),h=$("heard");if(!i)return;i.value=text||"";h.classList.toggle("live",!!live);hSync()}
+function heardDone(was){
+  recOn=false;
+  if(L&&L.acc){showHeard(L.acc,false);setMic("off","Máy nghe sai thì sửa chữ, rồi bấm Kiểm tra")}
+  else{const h=$("heard");if(h)h.classList.remove("live");setMic("off",was?"Chưa nghe thấy gì, thử lại nhé.":"Bấm micro để nói lại")}
+}
+function spkCheck(){
+  const i=$("hText");if(!i||!L)return;const v=i.value.trim();if(!v)return;
+  micStop(true);evalSpeech(v);
+}
 const toks=s=>norm(s).split(" ").filter(Boolean);
 /* compare what was heard with the target: every target word must be heard; one letter off counts as close */
 function scoreSpeech(text,target,alts){
@@ -1620,15 +1656,18 @@ function evalSpeech(text){
   else{ok=r.score>=need;near=ok&&(r.score<1||r.near)}
   const words=target.split(/\s+/);
   const marked=words.map((w,i)=>`<b class="m${r.marks[i]??0}">${esc(w)}</b>`).join(" ");
-  const h=$("heard");if(h){h.hidden=false;h.classList.remove("live");h.innerHTML=`<span>Máy nghe được</span><q>${esc(text)}</q><span>${T.k==="strans"?"Câu mẫu":"Cần nói"}</span><p class="said">${marked}</p>`}
+  const hr=$("hRes");if(hr){$("heard").classList.remove("live");
+    hr.innerHTML=`<label>${T.k==="strans"?"Câu mẫu":"Cần nói"}</label><p class="said">${marked}<button class="spk" data-say="${esc(target)}" aria-label="Nghe cách đọc">${SPK}</button></p>
+    ${x.ipa?`<div class="ipa">${isWord?"":`<span class="ew">${esc(x.w)}</span> `}${ipaHtml(x)}</div>`:""}<button class="slow" data-say="${esc(target)}" data-rate=".6">Nghe chậm</button>`}
   if(L.test){
     if(ok||L.att>=2){micStop(true);return result(ok,near,"","",text)}
-    setMic("off","Chưa đúng, còn 1 lượt nói");return;
+    setMic("off","Chưa đúng, còn 1 lượt nói");hSync();return;
   }
   if(L.phase==="ask"){
     const pct=Math.round(r.score*100);
     result(ok,near,ok?(near?"Gần đúng, nói rõ hơn chút":"Phát âm tốt!"):"Chưa đúng",((isWord?(ok?"":"Cần nói: "+x.w+" = "+x.vi+". "):`Máy nghe đúng ${pct}% số từ. `)+(T.k==="sread"||T.k==="sshadow"?"Cả câu: "+plain(x.exVi):"")+(ok?"":" Bấm micro để thử lại.")).replace(/\s+/g," ").trim());
     if(!ok)say(target,LVRATE[L.lv]);
+    const hc=$("hCheck");if(hc)hc.hidden=false;
   }else setFb(ok?"ok":"bad",ok?"Lần này đúng rồi!":"Vẫn chưa đúng",ok?"":"Nghe mẫu rồi thử lại nhé.");
 }
 function selfGrade(g){
@@ -1642,6 +1681,7 @@ function main2(){L.phase="fb";main()}
 $("stage").addEventListener("click",e=>{
   if(!L||L.pass)return;
   if(e.target.closest("#mic"))return micStart();
+  if(e.target.closest("#hCheck"))return spkCheck();
   if(e.target.closest("#micRetry")){srBlocked=false;srWhy="";render();const m=$("mic");if(m)micStart();return}
   const sg=e.target.closest("[data-self]");if(sg&&L.phase==="ask")return selfGrade(+sg.dataset.self);
   if(e.target.closest("#reveal")){const r=$("revTxt");if(r)r.hidden=false;e.target.closest("#reveal").hidden=true;return}
@@ -1759,6 +1799,7 @@ $("abar").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");i
 $("selClr").onclick=()=>{sel.clear();renderList()};
 $("quit").onclick=quit;
 $("go").onclick=main;
+$("stage").addEventListener("input",e=>{if(e.target.id==="hText"){e.target.closest(".heard").classList.remove("live");hSync()}});
 $("skip").onclick=()=>{if(L&&L.phase==="ask")check(true)};
 $("stage").addEventListener("click",e=>{
   if(L&&L.pass)return;
@@ -1774,6 +1815,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"){
     if(L.pass&&e.target.classList&&e.target.classList.contains("gap")){e.preventDefault();const g=[...document.querySelectorAll(".gap")],i=g.indexOf(e.target);if(g[i+1])g[i+1].focus();else $("go").focus();return}
     if(e.target.id==="sent"&&!(e.ctrlKey||e.metaKey))return;
+    if(e.target.id==="hText"){e.preventDefault();spkCheck();return}
     if(e.target.classList&&(e.target.classList.contains("mt")||e.target.id==="redo"||e.target.id==="shadow"||e.target.id==="redoP"||e.target.closest&&e.target.closest("[data-line],#bank,#gist,.opt[data-q]")))return;
     e.preventDefault();main();return;
   }
@@ -1825,7 +1867,7 @@ const EN={"Trang chủ":"Home","Ôn tập":"Practice","Sắp có":"Soon","Bài k
 "Chưa học từ này.":"Not learned yet.","Xem trên từ điển Cambridge":"See it in the Cambridge Dictionary","Tra phiên âm trên Cambridge":"Check pronunciation on Cambridge","Sửa từ này":"Edit this word","Lưu":"Save","Đã lưu.":"Saved.","Điền chỗ trống bằng AI":"Fill blanks with AI","Xoá từ":"Delete word","Nghĩa tiếng Việt":"Vietnamese meaning","Phiên âm UK":"UK pronunciation","Phiên âm US":"US pronunciation","Loại từ":"Part of speech","Hình (emoji)":"Picture (emoji)","Nhóm":"Group","Câu ví dụ (có chứa từ)":"Example sentence (containing the word)","Câu dịch, đặt nghĩa của từ trong *dấu sao*":"Translation, with the word's meaning in *asterisks*","Mẹo nhớ":"Memory tip","AI đang điền":"AI is filling in","Đã điền chỗ trống, kiểm tra rồi bấm Lưu.":"Blanks filled; check them, then press Save.",
 "Câu trên có nghĩa là gì?":"What does this sentence mean?","Câu mẫu":"Example","Câu sửa lại":"Corrected","Nhận xét":"Note","AI đang chấm":"AI is grading","Dịch chính xác!":"Perfect translation!","Câu hay lắm!":"Great sentence!","Gần đúng, xem chỗ sửa":"Almost, see the fix","Chưa dùng từ mới":"New word not used","Câu hơi ngắn":"Sentence too short","Viết ít nhất 4 từ nhé.":"Write at least 4 words.","Đã dùng đúng từ":"Word used correctly","So với câu mẫu để kiểm tra ngữ pháp.":"Compare with the example to check grammar.","Chưa chấm được lúc này, so với câu mẫu nhé.":"Couldn't grade right now, compare with the example.","Bỏ qua câu này":"Sentence skipped","Đọc câu mẫu rồi thử lại lần sau.":"Read the example and try again later.","Phần tô màu là từ mới, câu dịch phải dùng từ đó. Ctrl + Enter để kiểm tra.":"The highlighted part is the new word; your translation must use it. Ctrl + Enter to check.","Viết một câu có dùng từ này. Ctrl + Enter để kiểm tra.":"Write a sentence using this word. Ctrl + Enter to check.",
 "Từ mới":"New word","thẻ ghi nhớ":"flashcard","chọn nghĩa đúng":"choose the meaning","chọn từ tiếng Anh":"choose the English word","nghe và chọn từ":"listen and choose the word","nghe và chọn nghĩa":"listen and choose the meaning","nghe và viết lại từ":"listen and write the word","nghe câu, điền từ còn thiếu":"listen and fill the gap","tự điền từ vào câu":"type the missing word","nối từ với nghĩa":"match words and meanings","tự viết từ tiếng Anh":"write the English word","điền từ vào câu":"fill in the sentence","đọc hiểu câu":"sentence comprehension","dịch câu sang tiếng Anh":"translate into English","viết câu tiếng Anh":"write an English sentence","Bài nghe":"Listening passage",
-"Chưa nghe":"Not heard","Gemini API (dùng khi đưa web lên GitHub)":"Gemini API (for the standalone website)","Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Running inside Claude, so the page uses Claude; the Gemini key is only used on the standalone site.","Dán key lấy từ Google AI Studio. Key chỉ lưu trong trình duyệt này, không nằm trong code, file xuất hay dữ liệu đồng bộ.":"Paste a key from Google AI Studio. It is stored only in this browser, never in the code, exports or synced data.","API key":"API key","Hiện":"Show","Ẩn":"Hide","Tên model":"Model name","Tên model Gemini":"Gemini model name","Chép đúng tên model trong AI Studio. Nên dùng model Flash hoặc Flash-Lite của gói miễn phí.":"Copy the exact model name from AI Studio. Flash or Flash-Lite models on the free tier work well.","Kiểm tra key":"Test key","Lấy danh sách model":"Get model list","Đang hỏi Google":"Asking Google","Key này chưa có model văn bản nào.":"This key has no text models.","Tên model phải là mã đầy đủ, ví dụ dạng gemini-…-flash-lite, không phải chữ \"Flash\". Bấm \"Lấy danh sách model\" để trang tự hỏi Google và chọn model Flash-Lite hoặc Flash.":"The model name must be the full ID, like gemini-…-flash-lite, not just \"Flash\". Press \"Get model list\" to let the page ask Google and pick a Flash-Lite or Flash model.","Xoá key":"Delete key","Đã lưu key trên trình duyệt này.":"Key saved in this browser.","Đã xoá key.":"Key deleted.","Chưa có key.":"No key yet.","Đang thử":"Testing","Gemini trả lời lạ, thử model khác.":"Unexpected reply from Gemini, try another model.","Hết hạn mức miễn phí, thử lại sau.":"Free quota used up, try later.","Key không hợp lệ hoặc bị chặn.":"Key invalid or blocked.","Không gọi được Gemini.":"Couldn't reach Gemini.","Gemini báo hết hạn mức miễn phí, thử lại sau.":"Gemini free quota used up, try later.","Key Gemini không hợp lệ hoặc bị chặn.":"Gemini key invalid or blocked.","Không tìm thấy model, kiểm tra tên model.":"Model not found, check the model name.","Cách lấy key an toàn":"How to get a key safely","Giới hạn AI mỗi ngày":"Daily AI limit","AI chỉ được gọi khi chấm câu tự do, tạo bài nghe và tự điền từ mới. Hết lượt thì trang tự chấm bằng câu mẫu. Đặt 0 để tắt hẳn AI.":"AI is only called to grade free sentences, write listening passages and fill in new words. When the limit is reached the page checks against example sentences. Set 0 to turn AI off.","Số lượt AI mỗi ngày":"AI calls per day","Đã hết lượt AI hôm nay, đổi giới hạn trong Giọng đọc & dữ liệu.":"Today's AI limit is used up; change it in Voice & data.","Hết lượt AI hôm nay, so với câu mẫu để kiểm tra ngữ pháp.":"AI limit reached today; compare with the example to check grammar.","nghe rồi nói lại":"listen and repeat","nói từ tiếng Anh":"say the English word","đọc to câu":"read the sentence aloud","nghe và nói theo câu":"listen and repeat the sentence","nói câu tiếng Anh":"say it in English","Nghe mẫu":"Model","Nói từ tiếng Anh có nghĩa này.":"Say the English word with this meaning.","Nghe rồi nói lại cả câu.":"Listen, then repeat the whole sentence.","Hiện câu":"Show sentence","Thử bật micro lại":"Try the mic again","Nói câu này bằng tiếng Anh, phải có từ mới.":"Say this in English, using the new word.","Bấm để nói":"Tap to speak","Bấm micro rồi nói":"Tap the mic and speak","Bấm micro rồi nói · được nói 2 lần":"Tap the mic and speak · 2 tries","Đang nghe… nói xong bấm lại micro":"Listening… tap the mic again when done","Đang nghe… cứ nói, máy tự dừng khi bạn ngừng":"Listening… it stops when you stop talking","Đang xử lý…":"Processing…","Bấm micro để nói lại":"Tap the mic to try again","Chưa nghe thấy gì, thử lại nhé.":"Didn't hear anything, try again.","Không nghe rõ, thử lại nhé.":"Couldn't hear clearly, try again.","Bạn chưa cho phép đọc chính tả.":"Dictation was not allowed.","Chưa bật được micro, thử lại.":"Couldn't start the mic, try again.","Máy nghe được":"Heard","Cần nói":"Target","Phát âm tốt!":"Good pronunciation!","Gần đúng, nói rõ hơn chút":"Close, speak a bit more clearly","Lần này đúng rồi!":"Got it this time!","Vẫn chưa đúng":"Still not right","Nghe mẫu rồi thử lại nhé.":"Listen to the model and try again.","Chưa đúng, còn 1 lượt nói":"Not right, 1 try left","Bỏ qua câu nói":"Skip","Xem đáp án":"Show answer","Chưa được":"Not yet","Tạm được":"Okay","Tốt":"Good","Tốt lắm!":"Great!","Cần luyện thêm":"Needs practice","Bấm micro để thử lại.":"Tap the mic to try again.","Nghe mẫu rồi nói lại từ, đọc to câu ví dụ.":"Hear the model and repeat the word; read example sentences aloud.","Nhìn nghĩa tiếng Việt rồi nói từ tiếng Anh, đọc to câu ví dụ.":"See the Vietnamese meaning and say the English word; read examples aloud.","Nói từ từ nghĩa, nghe rồi nói theo cả câu ở tốc độ tự nhiên, nhìn câu Việt nói câu Anh.":"Say words from meanings, repeat whole sentences at natural speed, say Vietnamese sentences in English.","chưa nghe":"not heard","Ôn hôm nay":"Review today","Ôn ngày mai":"Review tomorrow","Gần nhất":"Latest"};
+"Chưa nghe":"Not heard","Gemini API":"Gemini API","Dán key lấy từ Google AI Studio.":"Paste a key from Google AI Studio.","Tự chọn Flash-Lite":"Auto: Flash-Lite","Để trống thì trang tự chọn model Flash-Lite (nhanh nhất). Muốn đổi, bấm \"Lấy danh sách model\" rồi chọn trong danh sách.":"Leave empty to auto-pick a Flash-Lite model (fastest). To change it, press \"Get model list\" and pick one.","Đang hỏi Google…":"Asking Google…","Gemini trả lời quá chậm (hơn 40 giây). Bấm Lấy danh sách model để chuyển sang Flash-Lite.":"Gemini is too slow (over 40 s). Press Get model list to switch to Flash-Lite.","Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Running inside Claude, so the page uses Claude; the Gemini key is only used on the standalone site.","Dán key lấy từ Google AI Studio. Key chỉ lưu trong trình duyệt này, không nằm trong code, file xuất hay dữ liệu đồng bộ.":"Paste a key from Google AI Studio. It is stored only in this browser, never in the code, exports or synced data.","API key":"API key","Hiện":"Show","Ẩn":"Hide","Tên model":"Model name","Tên model Gemini":"Gemini model name","Chép đúng tên model trong AI Studio. Nên dùng model Flash hoặc Flash-Lite của gói miễn phí.":"Copy the exact model name from AI Studio. Flash or Flash-Lite models on the free tier work well.","Kiểm tra key":"Test key","Lấy danh sách model":"Get model list","Đang hỏi Google":"Asking Google","Key này chưa có model văn bản nào.":"This key has no text models.","Tên model phải là mã đầy đủ, ví dụ dạng gemini-…-flash-lite, không phải chữ \"Flash\". Bấm \"Lấy danh sách model\" để trang tự hỏi Google và chọn model Flash-Lite hoặc Flash.":"The model name must be the full ID, like gemini-…-flash-lite, not just \"Flash\". Press \"Get model list\" to let the page ask Google and pick a Flash-Lite or Flash model.","Xoá key":"Delete key","Đã lưu key trên trình duyệt này.":"Key saved in this browser.","Đã xoá key.":"Key deleted.","Chưa có key.":"No key yet.","Đang thử":"Testing","Gemini trả lời lạ, thử model khác.":"Unexpected reply from Gemini, try another model.","Hết hạn mức miễn phí, thử lại sau.":"Free quota used up, try later.","Key không hợp lệ hoặc bị chặn.":"Key invalid or blocked.","Không gọi được Gemini.":"Couldn't reach Gemini.","Gemini báo hết hạn mức miễn phí, thử lại sau.":"Gemini free quota used up, try later.","Key Gemini không hợp lệ hoặc bị chặn.":"Gemini key invalid or blocked.","Không tìm thấy model, kiểm tra tên model.":"Model not found, check the model name.","Cách lấy key an toàn":"How to get a key safely","Giới hạn AI mỗi ngày":"Daily AI limit","AI chỉ được gọi khi chấm câu tự do, tạo bài nghe và tự điền từ mới. Hết lượt thì trang tự chấm bằng câu mẫu. Đặt 0 để tắt hẳn AI.":"AI is only called to grade free sentences, write listening passages and fill in new words. When the limit is reached the page checks against example sentences. Set 0 to turn AI off.","Số lượt AI mỗi ngày":"AI calls per day","Đã hết lượt AI hôm nay, đổi giới hạn trong Giọng đọc & dữ liệu.":"Today's AI limit is used up; change it in Voice & data.","Hết lượt AI hôm nay, so với câu mẫu để kiểm tra ngữ pháp.":"AI limit reached today; compare with the example to check grammar.","nghe rồi nói lại":"listen and repeat","nói từ tiếng Anh":"say the English word","đọc to câu":"read the sentence aloud","nghe và nói theo câu":"listen and repeat the sentence","nói câu tiếng Anh":"say it in English","Nghe mẫu":"Model","Nói từ tiếng Anh có nghĩa này.":"Say the English word with this meaning.","Nghe rồi nói lại cả câu.":"Listen, then repeat the whole sentence.","Hiện câu":"Show sentence","Thử bật micro lại":"Try the mic again","Nói câu này bằng tiếng Anh, phải có từ mới.":"Say this in English, using the new word.","Bấm để nói":"Tap to speak","Bấm micro rồi nói":"Tap the mic and speak","Bấm micro rồi nói · được nói 2 lần":"Tap the mic and speak · 2 tries","Đang nghe… nói xong bấm lại micro":"Listening… tap the mic again when done","Đang nghe… cứ nói, máy tự dừng khi bạn ngừng":"Listening… it stops when you stop talking","Đang xử lý…":"Processing…","Bấm micro để nói lại":"Tap the mic to try again","Chưa nghe thấy gì, thử lại nhé.":"Didn't hear anything, try again.","Không nghe rõ, thử lại nhé.":"Couldn't hear clearly, try again.","Bạn chưa cho phép đọc chính tả.":"Dictation was not allowed.","Chưa bật được micro, thử lại.":"Couldn't start the mic, try again.","Máy nghe được":"Heard","Kiểm tra lại":"Check again","Máy nghe được · nghe sai thì sửa lại":"Heard · fix it if it misheard you","Bấm micro rồi nói, hoặc gõ vào đây":"Tap the mic and speak, or type here","Máy nghe sai thì sửa chữ, rồi bấm Kiểm tra":"Fix the text if it misheard you, then press Check","Câu mẫu":"Model sentence","Cần nói":"Target","Phát âm tốt!":"Good pronunciation!","Gần đúng, nói rõ hơn chút":"Close, speak a bit more clearly","Lần này đúng rồi!":"Got it this time!","Vẫn chưa đúng":"Still not right","Nghe mẫu rồi thử lại nhé.":"Listen to the model and try again.","Chưa đúng, còn 1 lượt nói":"Not right, 1 try left","Bỏ qua câu nói":"Skip","Xem đáp án":"Show answer","Chưa được":"Not yet","Tạm được":"Okay","Tốt":"Good","Tốt lắm!":"Great!","Cần luyện thêm":"Needs practice","Bấm micro để thử lại.":"Tap the mic to try again.","Nghe mẫu rồi nói lại từ, đọc to câu ví dụ.":"Hear the model and repeat the word; read example sentences aloud.","Nhìn nghĩa tiếng Việt rồi nói từ tiếng Anh, đọc to câu ví dụ.":"See the Vietnamese meaning and say the English word; read examples aloud.","Nói từ từ nghĩa, nghe rồi nói theo cả câu ở tốc độ tự nhiên, nhìn câu Việt nói câu Anh.":"Say words from meanings, repeat whole sentences at natural speed, say Vietnamese sentences in English.","chưa nghe":"not heard","Ôn hôm nay":"Review today","Ôn ngày mai":"Review tomorrow","Gần nhất":"Latest"};
 const t2=x=>tx(x)||x;
 const tx=s=>{
   if(EN[s])return EN[s];
@@ -1849,7 +1891,7 @@ const tx=s=>{
     [/^(\d+) câu · (\d+) chỗ trống · (\d+) câu hỏi · (.+)$/,(a,b,c,d,e)=>`${b} sentences · ${c} blanks · ${d} questions · ${t2(e)}`],
     [/^(Đạt )?cao nhất (\d+)%$/,(a,b,c)=>(b?"Passed, ":"")+"best "+c+"%"],[/^lần gần nhất (\d+)%$/,"last $1%"],[/^bước (\d)\/4: (.+)$/,(a,b,c)=>`step ${b}/4: ${t2(c)}`],
     [/^lượt\/ngày · hôm nay đã dùng$/,"calls/day · used today"],[/^lượt, khoảng$/,"calls, about"],[/^token$/,"tokens"],
-    [/^Key dùng được với (.+)\.$/,"Key works with $1."],[/^Có (\d+) model dùng được, đã chọn (.+)\.$/,"$1 usable models, picked $2."],
+    [/^Key dùng được với (.+) \(([\d.]+) giây\)\.$/,"Key works with $1 ($2 s)."],[/^Đang thử (.+)… (\d+) giây$/,"Testing $1… $2 s"],[/^Có (\d+) model dùng được, đã chọn (.+)\.$/,"$1 usable models, picked $2."],
     [/^(Hết hạn mức miễn phí, thử lại sau\.|Không tìm thấy model .+\.|Google từ chối yêu cầu\.|Không gọi được Gemini\.)( Chi tiết: .*)?$/,(a,b,c)=>(b.startsWith("Hết")?"Free quota used up, try later.":b.startsWith("Không tìm")?b.replace(/^Không tìm thấy model (.+)\.$/,"Model $1 not found."):b.startsWith("Google")?"Google refused the request.":"Couldn't reach Gemini.")+(c?c.replace(" Chi tiết:"," Details:"):"")],[/^Không tìm thấy model (.+)\.$/,"Model $1 not found."],
     [/^Máy nghe đúng (\d+)% số từ\. ?(.*)$/,(a,b,c)=>`${b}% of the words were heard correctly. `+(c?t2(c):"")],[/^Cần nói: (.+)$/,"Target: $1"],
     [/^Thiết bị này chưa nhận được giọng nói ở đây\. Hãy nói to(, bấm Xem đáp án,)? rồi tự chấm\.$/,(a,b)=>`Speech can't be recognised here. Say it aloud${b?", press Show answer,":""} then grade yourself.`],
