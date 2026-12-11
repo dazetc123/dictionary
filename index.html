@@ -462,6 +462,7 @@ mark.g-bad s{opacity:.7;font-weight:400}
 .aiexp{margin-top:6px;font-size:15px;line-height:1.5;max-height:32vh;overflow:auto;white-space:pre-line;color:var(--ink)}
 .fb .aiexp{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
 .whyrow{grid-column:1/-1;display:flex;flex-direction:column}
+.hwr{margin:0}
 .wpop{position:fixed;z-index:40;width:min(320px,calc(100vw - 16px));background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:16px;box-shadow:0 14px 36px rgb(28 20 16/.35);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;animation:cin .2s var(--ease) both}
 .wph{display:flex;gap:6px;align-items:center}.wph input{flex:1;min-width:0;font-weight:700;font-size:18px}
 .wpop .x{min-width:36px;min-height:36px}.wpop .btn{align-self:flex-start}.wpop p{margin:0}
@@ -471,6 +472,17 @@ mark.g-bad s{opacity:.7;font-weight:400}
 .syn{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.syn b{margin-right:2px}
 .sy{border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;border-radius:999px;padding:3px 12px;cursor:pointer}.sy:hover{border-color:var(--pen)}
 .srt{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+.rdbar{display:flex;flex-wrap:wrap;gap:8px}.rdbar .btn,.rdw .btn{min-height:38px;padding:6px 14px;display:inline-flex;align-items:center;gap:6px}.rdbar svg,.rdw .btn svg{width:18px;height:18px}
+.rdw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--paper);animation:cin .25s var(--ease) both}
+.rdw b{font-size:20px}.rdw .ipa{font-size:15px}
+.aimsg{white-space:pre-line}.aimsg+.aimsg,.aiq+.aimsg,.aimsg+.aiq{margin-top:8px}
+.aiq{margin-left:auto;max-width:85%;width:fit-content;background:var(--pen);color:var(--btnink);border-radius:12px 12px 4px 12px;padding:6px 10px;font-weight:600}
+.aiexp{display:flex;flex-direction:column}
+.aichips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aichip{border:1px solid var(--rule);background:transparent;color:inherit;font:inherit;font-size:13px;border-radius:999px;padding:4px 10px;cursor:pointer}.aichip:hover{border-color:var(--pen)}
+.aiask{display:flex;gap:8px;margin-top:8px}.aiask input{flex:1;min-width:0;font-size:15px}.aiask .btn{min-height:40px;padding:6px 14px}
+.aiexp{max-height:46vh}.fb .aiexp{max-height:34vh}
+@media (max-width:560px){.aichips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.aichip{white-space:nowrap;flex:none}}
 .gbys{margin:14px 0 4px}.gbys button{min-height:38px;padding:6px 14px}
 .pane .gbys{margin:4px 0 0}
 #hflt{margin-bottom:6px}
@@ -533,22 +545,22 @@ const BADI='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><
 /* word, UK IPA, US IPA (Cambridge style), part of speech, meaning, example, Vietnamese example (*meaning*), picture, memory tip, group, Cambridge headword */
 const BASE=[
 ["cookery","/ˈkʊk.ər.i/","/ˈkʊk.ɚ.i/","n","nghệ thuật nấu nướng, việc nấu ăn","She took a cookery course last summer.","Mùa hè năm ngoái cô ấy đã học một khoá *nấu ăn*.","🍳","cook (nấu) + -ery = nghề nấu ăn","bếp","cookery"],
-["sophisticated","/səˈfɪs.tɪ.keɪ.tɪd/","/səˈfɪs.tə.keɪ.t̬ɪd/","adj","phức tạp, cầu kỳ, tinh tế, tinh vi","It is a sophisticated recipe with many steps.","Đây là một công thức *cầu kỳ* với nhiều bước.","🍷","Cô Sophie sành điệu, món gì cũng cầu kỳ tinh tế","người","sophisticated"],
+["sophisticated", "/səˈfɪs.tɪ.keɪ.tɪd/", "/səˈfɪs.tə.keɪ.t̬ɪd/", "adj", "phức tạp, cầu kỳ, tinh tế, tinh vi", "The restaurant serves sophisticated French food.", "Nhà hàng phục vụ những món Pháp *cầu kỳ, tinh tế*.", "🍷", "Cô Sophie sành điệu, món gì cũng cầu kỳ tinh tế", "người", "sophisticated"],
 ["published","/ˈpʌb.lɪʃt/","/ˈpʌb.lɪʃt/","adj","được xuất bản, được công bố, được đăng tải","Her first cookbook was published in 1950.","Cuốn sách nấu ăn đầu tiên của bà ấy *được xuất bản* năm 1950.","📚","public (công khai) → publish: đưa ra công chúng","bếp","publish"],
-["housewives","/ˈhaʊs.waɪvz/","/ˈhaʊs.waɪvz/","n","những bà nội trợ","Many housewives bought her cookbooks.","Nhiều *bà nội trợ* đã mua sách nấu ăn của bà ấy.","🏠","house (nhà) + wives (những người vợ); số ít: housewife","bếp","housewife"],
+["housewives", "/ˈhaʊs.waɪvz/", "/ˈhaʊs.waɪvz/", "n", "những bà nội trợ", "Her books were popular with housewives in the 1950s.", "Sách của bà ấy được các *bà nội trợ* ưa chuộng vào những năm 1950.", "🏠", "house (nhà) + wives (những người vợ); số ít: housewife", "bếp", "housewife"],
 ["instant","/ˈɪn.stənt/","/ˈɪn.stənt/","adj","ngay lập tức, tức thì; ăn liền","The show was an instant success.","Chương trình đã thành công *ngay lập tức*.","⚡","instant noodles = mì ăn liền","bếp","instant"],
-["humour","/ˈhjuː.mər/","/ˈhjuː.mɚ/","n","sự hài hước","He cooks with a lot of humour.","Anh ấy nấu ăn với rất nhiều *sự hài hước*.","😄","","người","humour"],
-["fame","/feɪm/","/feɪm/","n","danh tiếng","The TV show brought her fame.","Chương trình truyền hình đã mang lại *danh tiếng* cho bà ấy.","⭐","fame nghe như \"phim\": đóng phim là nổi danh","người","fame"],
+["humour", "/ˈhjuː.mər/", "/ˈhjuː.mɚ/", "n", "sự hài hước", "He has a great sense of humour.", "Anh ấy rất có khiếu *hài hước*.", "😄", "", "người", "humour"],
+["fame", "/feɪm/", "/feɪm/", "n", "danh tiếng", "Her TV cookery show brought her fame.", "Chương trình nấu ăn trên TV đã mang lại *danh tiếng* cho bà ấy.", "⭐", "fame nghe như \"phim\": đóng phim là nổi danh", "người", "fame"],
 ["sorts of","/sɔːts əv/","/sɔːrts əv/","phr","các loại, các kiểu, các dạng","We baked all sorts of cakes.","Chúng tôi đã nướng *đủ loại* bánh.","🧁","all sorts of = đủ loại","bếp","sort"],
 ["temper","/ˈtem.pər/","/ˈtem.pɚ/","n","tính khí","The chef has a terrible temper.","Người đầu bếp có *tính khí* rất tệ.","😠","lose your temper = nổi nóng","người","temper"],
 ["foul","/faʊl/","/faʊl/","adj","hôi thối, bẩn thỉu","There was a foul smell in the kitchen.","Có một mùi *hôi thối* trong bếp.","🤢","foul nghe như \"phao\": cái phao bơi để lâu bốc mùi hôi thối","người","foul"],
 ["working-class","/ˌwɜː.kɪŋˈklɑːs/","/ˌwɝː.kɪŋˈklæs/","adj","thuộc tầng lớp lao động","He grew up in a working-class family.","Anh ấy lớn lên trong một gia đình *thuộc tầng lớp lao động*.","🔧","working (làm việc) + class (tầng lớp)","người","working-class"],
-["fashionable","/ˈfæʃ.ən.ə.bəl/","/ˈfæʃ.ən.ə.bəl/","adj","hợp thời trang","Cooking shows became fashionable.","Các chương trình nấu ăn đã trở nên *hợp thời*.","👗","fashion (thời trang) + -able","người","fashionable"],
+["fashionable", "/ˈfæʃ.ən.ə.bəl/", "/ˈfæʃ.ən.ə.bəl/", "adj", "hợp thời trang", "Baking at home has become fashionable again.", "Tự làm bánh ở nhà lại trở nên *hợp thời* rồi.", "👗", "fashion (thời trang) + -able", "người", "fashionable"],
 ["pairs of","/peəz əv/","/perz əv/","phr","các cặp, từng đôi","She bought two pairs of shoes.","Cô ấy đã mua hai *đôi* giày.","👟","a pair of = một đôi","người","pair"],
 ["beards","/bɪədz/","/bɪrdz/","n","râu (bộ râu)","Both chefs have long beards.","Cả hai đầu bếp đều có *râu* dài.","🧔","beard nghe như \"bia\": râu dính đầy bọt bia","người","beard"],
-["competitive","/kəmˈpet.ɪ.tɪv/","/kəmˈpet̬.ə.t̬ɪv/","adj","cạnh tranh","Baking shows are very competitive.","Các chương trình làm bánh rất *cạnh tranh*.","🏆","compete (thi đấu) → competitive","thi","competitive"],
+["competitive", "/kəmˈpet.ɪ.tɪv/", "/kəmˈpet̬.ə.t̬ɪv/", "adj", "cạnh tranh", "The restaurant business is very competitive.", "Ngành nhà hàng rất *cạnh tranh*.", "🏆", "compete (thi đấu) → competitive", "thi", "competitive"],
 ["element","/ˈel.ɪ.mənt/","/ˈel.ə.mənt/","n","yếu tố, thành phần, nguyên tố","Humour is an important element of the show.","Sự hài hước là một *yếu tố* quan trọng của chương trình.","🧩","","học","element"],
-["contestant","/kənˈtes.tənt/","/kənˈtes.tənt/","n","thí sinh","Each contestant bakes three cakes.","Mỗi *thí sinh* nướng ba chiếc bánh.","🙋","contest (cuộc thi) + -ant = người dự thi","thi","contestant"],
+["contestant", "/kənˈtes.tənt/", "/kənˈtes.tənt/", "n", "thí sinh", "Each contestant has to bake three cakes.", "Mỗi *thí sinh* phải nướng ba chiếc bánh.", "🙋", "contest (cuộc thi) + -ant = người dự thi", "thi", "contestant"],
 ["eliminated","/iˈlɪm.ɪ.neɪ.tɪd/","/iˈlɪm.ə.neɪ.t̬ɪd/","adj","bị loại, đã loại bỏ","One contestant is eliminated every week.","Mỗi tuần có một thí sinh *bị loại*.","❌","\"Em lì, mì nát\" nên bị loại","thi","eliminate"],
 ["judges","/ˈdʒʌdʒ.ɪz/","/ˈdʒʌdʒ.ɪz/","n","ban giám khảo, các thẩm phán","The judges taste every cake.","*Ban giám khảo* nếm thử từng chiếc bánh.","⚖️","Viết là j-u-d-g-e-s (vở ghi nhầm \"jubges\")","thi","judge"],
 ["bake-off","/ˈbeɪk.ɒf/","/ˈbeɪk.ɑːf/","n","cuộc thi làm bánh","She won the village bake-off.","Cô ấy đã thắng *cuộc thi làm bánh* của làng.","🎂","bake (nướng bánh) + off: so tài","thi","bake-off"],
@@ -557,69 +569,69 @@ const BASE=[
 ["influence","/ˈɪn.flu.əns/","/ˈɪn.flu.əns/","n","ảnh hưởng, tác động","TV chefs have a big influence on what we eat.","Các đầu bếp trên TV có *ảnh hưởng* lớn đến những gì chúng ta ăn.","🌊","have an influence on = có ảnh hưởng tới","học","influence"],
 ["influential","/ˌɪn.fluˈen.ʃəl/","/ˌɪn.fluˈen.ʃəl/","adj","có sức ảnh hưởng","She is one of the most influential cooks in Britain.","Bà ấy là một trong những đầu bếp *có sức ảnh hưởng* nhất nước Anh.","📣","influence (danh từ) → influential (tính từ)","học","influential"],
 ["role","/rəʊl/","/roʊl/","n","vai trò","Food plays an important role in our culture.","Đồ ăn đóng một *vai trò* quan trọng trong văn hoá của chúng ta.","🎭","play a role in = đóng vai trò trong","học","role"],
-["basis","/ˈbeɪ.sɪs/","/ˈbeɪ.sɪs/","n","cơ sở","Her recipes became the basis of school lessons.","Các công thức của bà ấy đã trở thành *cơ sở* cho các bài học ở trường.","🧱","on a daily basis = hằng ngày","học","basis"],
+["basis", "/ˈbeɪ.sɪs/", "/ˈbeɪ.sɪs/", "n", "cơ sở", "Her book became the basis for cookery lessons in schools.", "Cuốn sách của bà ấy trở thành *cơ sở* cho các bài học nấu ăn ở trường.", "🧱", "on a daily basis = hằng ngày", "học", "basis"],
 ["curriculum","/kəˈrɪk.jə.ləm/","/kəˈrɪk.jə.ləm/","n","chương trình giảng dạy","Cooking is part of the school curriculum.","Nấu ăn là một phần của *chương trình giảng dạy* ở trường.","🏫","","học","curriculum"],
 ["moringa tree", "/məˈrɪŋ.ɡə ˌtriː/", "/məˈrɪŋ.ɡə ˌtriː/", "n", "cây chùm ngây", "The moringa tree grows quickly in hot, dry places.", "*Cây chùm ngây* mọc rất nhanh ở những nơi khô nóng.", "🌳", "Mo-rin-ga: lá chùm ngây nấu canh, rất bổ", "cây", "moringa", ["moringa"]],
 ["drumstick tree", "/ˈdrʌm.stɪk ˌtriː/", "/ˈdrʌm.stɪk ˌtriː/", "n", "cây dùi trống (tên khác của cây chùm ngây)", "It is also called the drumstick tree because of its long pods.", "Nó còn được gọi là *cây dùi trống* vì có quả dài.", "🥁", "drum (trống) + stick (que): quả dài như dùi trống", "cây", "drumstick", ["drumstick"]],
 ["relatively", "/ˈrel.ə.tɪv.li/", "/ˈrel.ə.t̬ɪv.li/", "adv", "khá, tương đối", "The tree is relatively unknown in Europe.", "Cây này *tương đối* ít được biết đến ở châu Âu.", "⚖️", "relative (so với cái khác) + -ly: nói khi đem ra so sánh", "chung", "relatively"],
 ["unknown", "/ʌnˈnəʊn/", "/ʌnˈnoʊn/", "adj", "xa lạ, không được biết đến", "This plant is unknown to most people.", "Loại cây này *xa lạ* với hầu hết mọi người.", "❓", "un (không) + known (được biết)", "chung", "unknown"],
-["incredibly", "/ɪnˈkred.ə.bli/", "/ɪnˈkred.ə.bli/", "adv", "cực kỳ, vô cùng", "Moringa leaves are incredibly healthy.", "Lá chùm ngây *cực kỳ* tốt cho sức khỏe.", "🤯", "in (không) + credible (tin được): tốt đến mức khó tin", "chung", "incredibly"],
+["incredibly", "/ɪnˈkred.ə.bli/", "/ɪnˈkred.ə.bli/", "adv", "cực kỳ, vô cùng", "Moringa leaves are incredibly nutritious.", "Lá chùm ngây *cực kỳ* bổ dưỡng.", "🤯", "in (không) + credible (tin được): tốt đến mức khó tin", "chung", "incredibly"],
 ["culinary", "/ˈkʌl.ɪ.nər.i/", "/ˈkʌl.ə.ner.i/", "adj", "thuộc về ẩm thực, nấu nướng", "She has great culinary skills.", "Cô ấy có kỹ năng *nấu nướng* tuyệt vời.", "🍲", "cu-li-na-ry: anh \"cu li\" chuyên lo việc nấu nướng", "ăn", "culinary"],
-["medicinal", "/məˈdɪs.ɪ.nəl/", "/məˈdɪs.ən.əl/", "adj", "có tác dụng làm thuốc", "Ginger is a medicinal plant.", "Gừng là một loại cây *có tác dụng làm thuốc*.", "🌿", "medicine (thuốc) → medicinal: có tính chất của thuốc", "khỏe", "medicinal"],
+["medicinal", "/məˈdɪs.ɪ.nəl/", "/məˈdɪs.ən.əl/", "adj", "có tác dụng làm thuốc", "Ginger is often used for medicinal purposes.", "Gừng thường được dùng *làm thuốc*.", "🌿", "medicine (thuốc) → medicinal: có tính chất của thuốc", "khỏe", "medicinal"],
 ["typically", "/ˈtɪp.ɪ.kəl.i/", "/ˈtɪp.ɪ.kəl.i/", "adv", "thông thường, điển hình", "The tree typically grows to about ten metres.", "Cây này *thông thường* cao khoảng mười mét.", "📏", "type (kiểu) → typical (điển hình) + -ly", "chung", "typically"],
 ["creamy-coloured", "/ˌkriː.mi ˈkʌl.əd/", "/ˌkriː.mi ˈkʌl.ɚd/", "adj", "có màu kem", "It has small creamy-coloured flowers.", "Nó có những bông hoa nhỏ *màu kem*.", "🍦", "creamy (như kem) + coloured (có màu); Mỹ viết creamy-colored", "cây", "creamy", ["creamy-colored"]],
-["orchids", "/ˈɔː.kɪdz/", "/ˈɔːr.kɪdz/", "n", "hoa lan", "The flowers smell a little like orchids.", "Hoa có mùi hơi giống *hoa lan*.", "🌸", "or-kid: \"ơ, kìa\" hoa lan đẹp quá", "cây", "orchid", ["orchid"]],
+["orchids", "/ˈɔː.kɪdz/", "/ˈɔːr.kɪdz/", "n", "hoa lan", "Its flowers look a little like orchids.", "Hoa của nó trông hơi giống *hoa lan*.", "🌸", "or-kid: \"ơ, kìa\" hoa lan đẹp quá", "cây", "orchid", ["orchid"]],
 ["hence", "/hens/", "/hens/", "adv", "vì thế, do đó", "The pods look like drumsticks, hence the name.", "Quả trông như dùi trống, *vì thế* mới có tên này.", "➡️", "hence đứng ngay trước kết quả: \"vì thế mà…\"", "chung", "hence"],
-["consist", "/kənˈsɪst/", "/kənˈsɪst/", "v", "bao gồm (consist of)", "The meal will consist of rice and moringa soup.", "Bữa ăn sẽ *gồm có* cơm và canh chùm ngây.", "🧩", "luôn đi với of: consist of = gồm có", "chung", "consist", ["consists"]],
+["consist", "/kənˈsɪst/", "/kənˈsɪst/", "v", "bao gồm (consist of)", "A typical meal may consist of rice, soup and vegetables.", "Một bữa ăn điển hình có thể *gồm có* cơm, canh và rau.", "🧩", "luôn đi với of: consist of = gồm có", "chung", "consist", ["consists"]],
 ["tolerate", "/ˈtɒl.ər.eɪt/", "/ˈtɑː.lə.reɪt/", "v", "chịu đựng", "The tree can tolerate long periods without rain.", "Cây có thể *chịu đựng* thời gian dài không mưa.", "💪", "tole-rate: \"tôi lơ\" mọi khó khăn, chịu được hết", "cây", "tolerate"],
 ["thrives", "/θraɪvz/", "/θraɪvz/", "v", "phát triển mạnh", "Moringa thrives in hot climates.", "Cây chùm ngây *phát triển mạnh* ở vùng khí hậu nóng.", "🌱", "thrive ≈ \"trai khỏe\": lớn nhanh, sống khỏe", "cây", "thrive", ["thrive"]],
 ["reputed", "/rɪˈpjuː.tɪd/", "/rɪˈpjuː.t̬ɪd/", "adj", "được cho là, được đồn là", "The leaves are reputed to lower blood pressure.", "Lá cây *được cho là* làm giảm huyết áp.", "🗣️", "reputation (danh tiếng) → reputed: người ta đồn rằng", "chung", "reputed"],
 ["anti-inflammatory", "/ˌæn.ti.ɪnˈflæm.ə.tər.i/", "/ˌæn.t̬i.ɪnˈflæm.ə.tɔːr.i/", "adj", "chống viêm", "Moringa has anti-inflammatory effects.", "Chùm ngây có tác dụng *chống viêm*.", "🧯", "anti (chống) + inflame (làm sưng, bốc lửa)", "khỏe", "anti-inflammatory"],
 ["anti-bacterial properties", "/ˌæn.ti.bækˈtɪə.ri.əl ˈprɒp.ə.tiz/", "/ˌæn.t̬i.bækˈtɪr.i.əl ˈprɑː.pɚ.t̬iz/", "n", "đặc tính kháng khuẩn", "The seeds have anti-bacterial properties.", "Hạt cây có *đặc tính kháng khuẩn*.", "🦠", "anti (chống) + bacteria (vi khuẩn); properties = đặc tính", "khỏe", "antibacterial", ["antibacterial properties"]],
 ["infections", "/ɪnˈfek.ʃənz/", "/ɪnˈfek.ʃənz/", "n", "sự nhiễm trùng", "The leaves are used to treat infections.", "Lá cây được dùng để chữa *các bệnh nhiễm trùng*.", "🤒", "infect (lây nhiễm) + -ion", "khỏe", "infection", ["infection"]],
-["fevers", "/ˈfiː.vəz/", "/ˈfiː.vɚz/", "n", "các cơn sốt", "Moringa tea was used for fevers.", "Trà chùm ngây từng được dùng để trị *các cơn sốt*.", "🌡️", "fever ≈ \"phí vơ\": người nóng hừng hực", "khỏe", "fever", ["fever"]],
-["held against", "/held əˈɡenst/", "/held əˈɡenst/", "phr", "áp vào, giữ sát vào", "Crushed leaves are held against the forehead.", "Lá giã nát được *áp vào* trán.", "🤲", "hold (giữ) → held + against (sát vào)", "khỏe", "hold", ["hold against"]],
+["fevers", "/ˈfiː.vəz/", "/ˈfiː.vɚz/", "n", "các cơn sốt", "People used moringa tea to treat fevers.", "Người ta dùng trà chùm ngây để chữa *các cơn sốt*.", "🌡️", "fever ≈ \"phí vơ\": người nóng hừng hực", "khỏe", "fever", ["fever"]],
+["held against", "/held əˈɡenst/", "/held əˈɡenst/", "phr", "áp vào, giữ sát vào", "A cloth soaked in the juice is held against the forehead.", "Một miếng vải thấm nước ép được *áp vào* trán.", "🤲", "hold (giữ) → held + against (sát vào)", "khỏe", "hold", ["hold against"]],
 ["forehead", "/ˈfɔː.hed/", "/ˈfɔːr.hed/", "n", "trán", "She put her hand on his forehead.", "Cô ấy đặt tay lên *trán* anh ấy.", "🙆", "fore (phía trước) + head (đầu) = trán", "khỏe", "forehead"],
 ["headaches", "/ˈhed.eɪks/", "/ˈhed.eɪks/", "n", "chứng đau đầu", "The leaves can help with headaches.", "Lá cây có thể giúp giảm *chứng đau đầu*.", "🤕", "head (đầu) + ache (đau)", "khỏe", "headache", ["headache"]],
-["stomach complaints", "/ˈstʌm.ək kəmˈpleɪnts/", "/ˈstʌm.ək kəmˈpleɪnts/", "n", "các vấn đề về dạ dày", "Moringa is used for stomach complaints.", "Chùm ngây được dùng cho *các vấn đề về dạ dày*.", "🫃", "complaint = lời phàn nàn: dạ dày \"phàn nàn\" là đau bụng", "khỏe", "complaint", ["stomach complaint"]],
+["stomach complaints", "/ˈstʌm.ək kəmˈpleɪnts/", "/ˈstʌm.ək kəmˈpleɪnts/", "n", "các vấn đề về dạ dày", "Moringa is used to treat stomach complaints.", "Chùm ngây được dùng để chữa *các vấn đề về dạ dày*.", "🫃", "complaint = lời phàn nàn: dạ dày \"phàn nàn\" là đau bụng", "khỏe", "complaint", ["stomach complaint"]],
 ["anaemia", "/əˈniː.mi.ə/", "/əˈniː.mi.ə/", "n", "bệnh thiếu máu", "Iron helps prevent anaemia.", "Sắt giúp phòng *bệnh thiếu máu*.", "🩸", "an (không) + aemia (máu): không đủ máu; Mỹ viết anemia", "khỏe", "anaemia", ["anemia"]],
 ["cells", "/selz/", "/selz/", "n", "tế bào", "The body needs vitamins to build new cells.", "Cơ thể cần vitamin để tạo *tế bào* mới.", "🧫", "cell cũng là \"ô nhỏ\": tế bào là ô nhỏ của cơ thể", "khỏe", "cell", ["cell"]],
 ["phosphorus", "/ˈfɒs.fər.əs/", "/ˈfɑːs.fɚ.əs/", "n", "phốt pho", "Moringa contains phosphorus.", "Chùm ngây có chứa *phốt pho*.", "🔥", "phos-pho-rus đọc gần giống \"phốt pho\"", "ăn", "phosphorus"],
 ["calcium", "/ˈkæl.si.əm/", "/ˈkæl.si.əm/", "n", "can-xi", "Milk is rich in calcium.", "Sữa giàu *can-xi*.", "🦴", "cal-ci-um ≈ can-xi: tốt cho xương", "ăn", "calcium"],
 ["potassium", "/pəˈtæs.i.əm/", "/pəˈtæs.i.əm/", "n", "ka-li", "Bananas contain a lot of potassium.", "Chuối chứa nhiều *ka-li*.", "🍌", "po-TAS-sium: kali có nhiều trong chuối", "ăn", "potassium"],
 ["ground-up", "/ˌɡraʊndˈʌp/", "/ˌɡraʊndˈʌp/", "adj", "được nghiền nhỏ", "Ground-up seeds can clean dirty water.", "Hạt *được nghiền nhỏ* có thể làm sạch nước bẩn.", "🫙", "grind (nghiền) → ground + up (nát hết)", "ăn", "grind", ["ground up"]],
-["skin infections", "/skɪn ɪnˈfek.ʃənz/", "/skɪn ɪnˈfek.ʃənz/", "n", "nhiễm trùng da", "The oil is used for skin infections.", "Dầu được dùng để chữa *nhiễm trùng da*.", "🩹", "skin (da) + infections (nhiễm trùng)", "khỏe", "infection", ["skin infection"]],
+["skin infections", "/skɪn ɪnˈfek.ʃənz/", "/skɪn ɪnˈfek.ʃənz/", "n", "nhiễm trùng da", "The oil is used to treat skin infections.", "Dầu được dùng để chữa *nhiễm trùng da*.", "🩹", "skin (da) + infections (nhiễm trùng)", "khỏe", "infection", ["skin infection"]],
 ["cramp", "/kræmp/", "/kræmp/", "n", "chuột rút", "I got cramp in my leg while swimming.", "Tôi bị *chuột rút* ở chân khi đang bơi.", "🦵", "cramp ≈ \"cờ-ram\": cơ co cứng lại", "khỏe", "cramp"],
-["backache", "/ˈbæk.eɪk/", "/ˈbæk.eɪk/", "n", "đau lưng", "Sitting too long gives me backache.", "Ngồi lâu quá làm tôi bị *đau lưng*.", "🧍", "back (lưng) + ache (đau)", "khỏe", "backache"],
+["backache", "/ˈbæk.eɪk/", "/ˈbæk.eɪk/", "n", "đau lưng", "Sitting at a desk all day gives me backache.", "Ngồi bàn cả ngày làm tôi bị *đau lưng*.", "🧍", "back (lưng) + ache (đau)", "khỏe", "backache"],
 ["arthritis", "/ɑːˈθraɪ.tɪs/", "/ɑːrˈθraɪ.t̬ɪs/", "n", "bệnh viêm khớp", "My grandmother has arthritis in her hands.", "Bà tôi bị *viêm khớp* ở tay.", "🦴", "arthr (khớp) + -itis (viêm)", "khỏe", "arthritis"],
 ["joints", "/dʒɔɪnts/", "/dʒɔɪnts/", "n", "các khớp", "Exercise keeps your joints healthy.", "Tập thể dục giữ cho *các khớp* khỏe mạnh.", "🦿", "join (nối) → joint: chỗ nối các xương", "khỏe", "joint", ["joint"]],
 ["swollen", "/ˈswəʊ.lən/", "/ˈswoʊ.lən/", "adj", "sưng tấy", "His ankle was red and swollen.", "Mắt cá chân anh ấy đỏ và *sưng tấy*.", "🎈", "swell (sưng lên) → swollen", "khỏe", "swell"],
 ["deter", "/dɪˈtɜːr/", "/dɪˈtɝː/", "v", "ngăn chặn, xua đuổi", "Its strong smell can deter insects.", "Mùi hắc của nó có thể *xua đuổi* côn trùng.", "🚫", "de (rời xa) + ter (terror: nỗi sợ): làm sợ mà tránh xa", "chung", "deter", ["deters"]],
-["by-products", "/ˈbaɪˌprɒd.ʌkts/", "/ˈbaɪˌprɑː.dʌkts/", "n", "sản phẩm phụ", "Seed cake is one of the by-products of making oil.", "Bã hạt là một trong những *sản phẩm phụ* của việc ép dầu.", "♻️", "by (bên cạnh) + products (sản phẩm)", "chung", "by-product", ["by-product"]],
-["manufacturing", "/ˌmæn.jəˈfæk.tʃər.ɪŋ/", "/ˌmæn.jəˈfæk.tʃɚ.ɪŋ/", "n", "sản xuất, chế tạo", "The oil is used in the manufacturing of soap.", "Dầu được dùng trong việc *sản xuất* xà phòng.", "🏭", "manu (tay) + facture (làm): làm ra hàng hoá", "chung", "manufacturing"],
-["fertilization", "/ˌfɜː.təl.aɪˈzeɪ.ʃən/", "/ˌfɝː.t̬əl.əˈzeɪ.ʃən/", "n", "sự bón phân", "The leaves can be used for the fertilization of crops.", "Lá có thể được dùng để *bón phân* cho cây trồng.", "🌾", "fertile (màu mỡ) → fertilize (làm cho màu mỡ); Anh viết fertilisation", "cây", "fertilization", ["fertilisation"]],
+["by-products", "/ˈbaɪˌprɒd.ʌkts/", "/ˈbaɪˌprɑː.dʌkts/", "n", "sản phẩm phụ", "The factory sells its by-products to local farmers.", "Nhà máy bán các *sản phẩm phụ* của mình cho nông dân địa phương.", "♻️", "by (bên cạnh) + products (sản phẩm)", "chung", "by-product", ["by-product"]],
+["manufacturing", "/ˌmæn.jəˈfæk.tʃər.ɪŋ/", "/ˌmæn.jəˈfæk.tʃɚ.ɪŋ/", "n", "sản xuất, chế tạo", "Moringa oil is used in soap manufacturing.", "Dầu chùm ngây được dùng trong việc *sản xuất* xà phòng.", "🏭", "manu (tay) + facture (làm): làm ra hàng hoá", "chung", "manufacturing"],
+["fertilization", "/ˌfɜː.təl.aɪˈzeɪ.ʃən/", "/ˌfɝː.t̬əl.əˈzeɪ.ʃən/", "n", "sự bón phân", "Proper fertilization helps crops grow faster.", "*Bón phân* đúng cách giúp cây trồng lớn nhanh hơn.", "🌾", "fertile (màu mỡ) → fertilize (làm cho màu mỡ); Anh viết fertilisation", "cây", "fertilization", ["fertilisation"]],
 ["purification", "/ˌpjʊə.rɪ.fɪˈkeɪ.ʃən/", "/ˌpjʊr.ə.fəˈkeɪ.ʃən/", "n", "sự thanh lọc, làm sạch", "The seeds are used for water purification.", "Hạt được dùng để *lọc sạch* nước.", "💧", "pure (tinh khiết) → purify (làm sạch) → purification", "chung", "purification"],
-["roots", "/ruːts/", "/ruːts/", "n", "rễ cây", "The roots taste a little like radish.", "*Rễ cây* có vị hơi giống củ cải.", "🪴", "root ≈ \"rút\": rễ rút nước từ đất lên", "cây", "root", ["root"]],
+["roots", "/ruːts/", "/ruːts/", "n", "rễ cây", "The roots taste a little like horseradish.", "*Rễ cây* có vị hơi giống cải ngựa.", "🪴", "root ≈ \"rút\": rễ rút nước từ đất lên", "cây", "root", ["root"]],
 ["circulation", "/ˌsɜː.kjəˈleɪ.ʃən/", "/ˌsɝː.kjəˈleɪ.ʃən/", "n", "sự lưu thông (máu)", "Walking improves blood circulation.", "Đi bộ giúp cải thiện *lưu thông* máu.", "🔄", "circle (vòng tròn): máu chạy vòng quanh cơ thể", "khỏe", "circulation"],
 ["gum", "/ɡʌm/", "/ɡʌm/", "n", "nhựa cây", "The gum from the bark is used in medicine.", "*Nhựa* từ vỏ cây được dùng làm thuốc.", "🍯", "gum còn là kẹo cao su: dính dính như nhựa cây", "cây", "gum"],
 ["asthma", "/ˈæs.mə/", "/ˈæz.mə/", "n", "bệnh hen suyễn", "People with asthma often find it hard to breathe.", "Người bị *hen suyễn* thường thấy khó thở.", "😮‍💨", "chữ th không đọc: \"ás-mờ\"", "khỏe", "asthma"],
 ["bark", "/bɑːk/", "/bɑːrk/", "n", "vỏ cây", "The bark of the tree is thick and grey.", "*Vỏ cây* dày và có màu xám.", "🪵", "bark còn nghĩa là chó sủa: chó đứng sủa bên vỏ cây", "cây", "bark"],
-["digestion", "/daɪˈdʒes.tʃən/", "/daɪˈdʒes.tʃən/", "n", "sự tiêu hoá", "Fibre helps digestion.", "Chất xơ giúp *tiêu hoá*.", "🍽️", "digest (tiêu hoá) + -ion", "ăn", "digestion"],
+["digestion", "/daɪˈdʒes.tʃən/", "/daɪˈdʒes.tʃən/", "n", "sự tiêu hoá", "Fibre is good for your digestion.", "Chất xơ tốt cho *tiêu hoá* của bạn.", "🍽️", "digest (tiêu hoá) + -ion", "ăn", "digestion"],
 ["livestock", "/ˈlaɪv.stɒk/", "/ˈlaɪv.stɑːk/", "n", "gia súc, vật nuôi", "The leaves are fed to livestock.", "Lá được dùng làm thức ăn cho *gia súc*.", "🐄", "live (sống) + stock (của để dành): tài sản biết thở", "cây", "livestock"],
 ["fibre", "/ˈfaɪ.bər/", "/ˈfaɪ.bɚ/", "n", "chất xơ", "Vegetables are high in fibre.", "Rau giàu *chất xơ*.", "🥦", "fibre ≈ \"phai-bờ\": sợi xơ; Mỹ viết fiber", "ăn", "fibre", ["fiber"]],
 ["garnish", "/ˈɡɑː.nɪʃ/", "/ˈɡɑːr.nɪʃ/", "n", "đồ trang trí món ăn", "The flowers are used as a garnish.", "Hoa được dùng làm *đồ trang trí món ăn*.", "🌼", "gar-nish ≈ \"ga-nít\": rắc chút rau thơm lên trên cho đẹp", "ăn", "garnish"],
 ["pickled", "/ˈpɪk.əld/", "/ˈpɪk.əld/", "adj", "được muối chua", "The pods can be eaten pickled.", "Quả có thể ăn *muối chua*.", "🥒", "pickle (dưa muối) → pickled", "ăn", "pickle"],
-["functional", "/ˈfʌŋk.ʃən.əl/", "/ˈfʌŋk.ʃən.əl/", "adj", "có chức năng, hữu ích", "Moringa is a functional food.", "Chùm ngây là một loại thực phẩm *có chức năng* tốt cho sức khỏe.", "⚙️", "function (chức năng) + -al", "chung", "functional"],
-["wild mushrooms", "/waɪld ˈmʌʃ.ruːmz/", "/waɪld ˈmʌʃ.ruːmz/", "n", "nấm hoang dã", "Do not eat wild mushrooms you do not know.", "Đừng ăn *nấm hoang dã* mà bạn không biết.", "🍄", "wild (hoang dã) + mushrooms (nấm)", "ăn", "mushroom", ["wild mushroom"]],
+["functional", "/ˈfʌŋk.ʃən.əl/", "/ˈfʌŋk.ʃən.əl/", "adj", "có chức năng, hữu ích", "Moringa is often sold as a functional food.", "Chùm ngây thường được bán như một loại thực phẩm *chức năng*.", "⚙️", "function (chức năng) + -al", "chung", "functional"],
+["wild mushrooms", "/waɪld ˈmʌʃ.ruːmz/", "/waɪld ˈmʌʃ.ruːmz/", "n", "nấm hoang dã", "Never eat wild mushrooms unless you know they are safe.", "Đừng bao giờ ăn *nấm hoang dã* trừ khi bạn biết chắc chúng an toàn.", "🍄", "wild (hoang dã) + mushrooms (nấm)", "ăn", "mushroom", ["wild mushroom"]],
 ["delicacy", "/ˈdel.ɪ.kə.si/", "/ˈdel.ɪ.kə.si/", "n", "món ăn đặc sản, món ngon quý", "The young pods are a delicacy in India.", "Quả non là *món đặc sản* ở Ấn Độ.", "🍱", "delicious (ngon) → delicacy: món ngon hiếm có", "ăn", "delicacy"],
 ["cough medicine", "/ˈkɒf ˌmed.ɪ.sən/", "/ˈkɑːf ˌmed.ɪ.sən/", "n", "thuốc ho", "The gum is used to make cough medicine.", "Nhựa cây được dùng để làm *thuốc ho*.", "💊", "cough (ho, đọc \"cóp\") + medicine (thuốc)", "khỏe", "cough medicine"],
-["made into", "/meɪd ˈɪn.tuː/", "/meɪd ˈɪn.tuː/", "phr", "được chế biến thành", "The leaves are made into powder.", "Lá *được chế biến thành* bột.", "🔁", "make A into B = biến A thành B", "ăn", "make", ["make into"]],
+["made into", "/meɪd ˈɪn.tuː/", "/meɪd ˈɪn.tuː/", "phr", "được chế biến thành", "The leaves are often dried and made into a powder.", "Lá thường được phơi khô rồi *chế biến thành* bột.", "🔁", "make A into B = biến A thành B", "ăn", "make", ["make into"]],
 ["breastfeeding", "/ˈbrest.fiː.dɪŋ/", "/ˈbrest.fiː.dɪŋ/", "n", "việc cho con bú", "Moringa may help mothers who are breastfeeding.", "Chùm ngây có thể giúp các bà mẹ đang *cho con bú*.", "🤱", "breast (ngực) + feed (cho ăn)", "khỏe", "breastfeed"],
 ["medicinal uses", "/məˈdɪs.ɪ.nəl ˈjuː.sɪz/", "/məˈdɪs.ən.əl ˈjuː.sɪz/", "n", "công dụng y học", "The plant has many medicinal uses.", "Cây có nhiều *công dụng y học*.", "🩺", "medicinal (làm thuốc) + uses (công dụng; danh từ đọc /juːs/)", "khỏe", "medicinal"],
 ["culinary uses", "/ˈkʌl.ɪ.nər.i ˈjuː.sɪz/", "/ˈkʌl.ə.ner.i ˈjuː.sɪz/", "n", "công dụng ẩm thực", "Moringa also has many culinary uses.", "Chùm ngây cũng có nhiều *công dụng ẩm thực*.", "🥗", "culinary (nấu nướng) + uses (công dụng)", "ăn", "culinary"],
 ["minerals", "/ˈmɪn.ər.əlz/", "/ˈmɪn.ɚ.əlz/", "n", "khoáng chất", "The leaves are full of vitamins and minerals.", "Lá chứa đầy vitamin và *khoáng chất*.", "💎", "mine (mỏ) → mineral: chất lấy từ mỏ", "ăn", "mineral", ["mineral"]],
-["preserved", "/prɪˈzɜːvd/", "/prɪˈzɝːvd/", "adj", "được bảo quản", "The leaves can be dried and preserved.", "Lá có thể được phơi khô và *bảo quản*.", "🫙", "pre (trước) + serve (giữ): giữ lại để dùng sau", "ăn", "preserve"],
-["aid", "/eɪd/", "/eɪd/", "v", "giúp đỡ, hỗ trợ", "Moringa tea may aid digestion.", "Trà chùm ngây có thể *hỗ trợ* tiêu hoá.", "🤝", "first aid = sơ cứu: aid là giúp đỡ", "chung", "aid"]
+["preserved", "/prɪˈzɜːvd/", "/prɪˈzɝːvd/", "adj", "được bảo quản", "Pickled pods can be preserved for months.", "Quả muối chua có thể *được bảo quản* trong nhiều tháng.", "🫙", "pre (trước) + serve (giữ): giữ lại để dùng sau", "ăn", "preserve"],
+["aid", "/eɪd/", "/eɪd/", "v", "giúp đỡ, hỗ trợ", "A cup of moringa tea may aid digestion.", "Một tách trà chùm ngây có thể *hỗ trợ* tiêu hoá.", "🤝", "first aid = sơ cứu: aid là giúp đỡ", "chung", "aid"]
 ];
 const GROUPS0=[["bếp","Nấu ăn & sách"],["người","Con người & tính cách"],["thi","Cuộc thi làm bánh"],["học","Vai trò & giáo dục"],["cây","Cây cối & nông nghiệp"],["ăn","Ẩm thực & dinh dưỡng"],["khỏe","Sức khỏe & y học"],["chung","Từ học thuật chung"]];
 /* built-in topics, then topics created later (key "u1", "u2"…), then the catch-all "Từ bạn thêm" */
@@ -1006,7 +1018,7 @@ async function fillAI(list){
   if(!aiOK()||!list.length)return 0;
   let n=0;
   for(const part of chunks(list,25)){
-    const prompt=`Learner data for Vietnamese students. For each item return JSON array, same order, only keys: w, vi (Vietnamese meaning, keep given if present), ipa (UK, Cambridge style with syllable dots, in slashes), us (US IPA), pos (n|v|adj|adv|phr), ex (short natural sentence containing exactly w), exVi (Vietnamese translation of ex with the meaning of w wrapped in *asterisks*), em (one emoji), mn (short Vietnamese memory tip, may be empty), syn (up to 4 common English synonyms or near-synonyms for this meaning, comma separated, may be empty). Items: ${JSON.stringify(part.map(c=>c.vi?[c.w,c.vi]:[c.w]))}`;
+    const prompt=`Learner data for Vietnamese students. For each item return JSON array, same order, only keys: w, vi (Vietnamese meaning, keep given if present), ipa (UK, Cambridge style with syllable dots, in slashes), us (US IPA), pos (n|v|adj|adv|phr), ex (a short sentence a native speaker would really say, with a natural collocation for w and a clear context that shows its meaning, containing exactly w; avoid odd combinations such as "cooks with humour"), exVi (Vietnamese translation of ex with the meaning of w wrapped in *asterisks*), em (one emoji), mn (short Vietnamese memory tip, may be empty), syn (up to 4 common English synonyms or near-synonyms for this meaning, comma separated, may be empty). Items: ${JSON.stringify(part.map(c=>c.vi?[c.w,c.vi]:[c.w]))}`;
     let v=null;
     v=await aiJson(prompt,{modelTier:"quick"});
     if(!Array.isArray(v))continue;
@@ -1117,7 +1129,9 @@ function cleanState(s){
   (Array.isArray(s.custom)?s.custom:[]).forEach(c=>{if(c&&typeof c.w==="string"&&c.w.trim())out.custom.push(cleanCustom(c))});
   for(const [k,v] of Object.entries(s.log||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(v))out.log[k]=v;
   (Array.isArray(s.tests)?s.tests:[]).forEach(t=>{if(t&&num(t.t)&&num(t.n)&&num(t.score))out.tests.push({t:t.t,n:t.n,score:t.score,focus:String(t.focus||""),ms:num(t.ms)?t.ms:0})});
-  if(Array.isArray(s.hist))s.hist.forEach(h=>{if(h&&num(h.t)&&num(h.e)&&num(h.n)&&num(h.ok))out.hist.push({t:h.t,e:h.e,m:["daily","prac","test","pass","ptest"].includes(h.m)?h.m:"prac",f:String(h.f||"").slice(0,10),lv:LV[h.lv]?h.lv:"",n:h.n,ok:h.ok,w:String(h.w||"").slice(0,4000),x:String(h.x||"").slice(0,4000),ti:h.ti?String(h.ti).slice(0,120):undefined,q:h.q?1:0})});
+  if(Array.isArray(s.hist))s.hist.forEach(h=>{if(h&&num(h.t)&&num(h.e)&&num(h.n)&&num(h.ok))out.hist.push({t:h.t,e:h.e,m:["daily","prac","test","pass","ptest"].includes(h.m)?h.m:"prac",f:String(h.f||"").slice(0,10),lv:LV[h.lv]?h.lv:"",n:h.n,ok:h.ok,w:String(h.w||"").slice(0,4000),x:String(h.x||"").slice(0,4000),ti:h.ti?String(h.ti).slice(0,120):undefined,q:h.q?1:0,
+    wr:Array.isArray(h.wr)?h.wr.filter(o=>o&&typeof o.i==="string"&&typeof o.k==="string").slice(0,40).map(o=>({i:o.i.slice(0,90),k:o.k.slice(0,10),g:String(o.g||"").slice(0,160)})):undefined})});
+  if(s.why&&typeof s.why==="object"){out.why={};Object.entries(s.why).slice(-150).forEach(([k,v])=>{if(v&&Array.isArray(v.m))out.why[String(k).slice(0,300)]={t:num(v.t)?v.t:0,m:v.m.slice(0,30).map(o=>o&&o.me?{me:1,t:String(o.t||"").slice(0,600)}:{t:String(o&&o.t||"").slice(0,2500)})}})}
   else delete out.hist;
   if(typeof s.wk0==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.wk0))out.wk0=s.wk0;
   if(s.seed2)out.seed2=1;
@@ -1129,7 +1143,7 @@ function cleanState(s){
   (Array.isArray(s.pass)?s.pass:[]).forEach(p=>{const c=cleanPass(p);if(c)out.pass.push(c)});
   for(const [k,v] of Object.entries(s.lis||{}))if(v&&num(v.best))out.lis[String(k).slice(0,40)]={best:v.best,tries:num(v.tries)?v.tries:1};
   (Array.isArray(s.arch)?s.arch:[]).forEach(a=>{if(!a||!num(a.t)||(a.type!=="set"&&a.type!=="pass"))return;
-    out.arch.push({id:String(a.id||"a-"+a.t).slice(0,40),type:a.type,title:String(a.title||"").slice(0,120),t:a.t,focus:String(a.focus||"all").slice(0,10),lv:LV[a.lv]?a.lv:"medium",mode:a.mode==="test"?"test":"prac",ids:(Array.isArray(a.ids)?a.ids:[]).slice(0,100).map(v=>String(v).slice(0,90)),passId:a.passId?String(a.passId).slice(0,40):undefined,last:num(a.last)?a.last:undefined})});
+    out.arch.push({id:String(a.id||"a-"+a.t).slice(0,40),hist:typeof a.hist==="number"?a.hist:undefined,type:a.type,title:String(a.title||"").slice(0,120),t:a.t,focus:String(a.focus||"all").slice(0,10),lv:LV[a.lv]?a.lv:"medium",mode:a.mode==="test"?"test":"prac",ids:(Array.isArray(a.ids)?a.ids:[]).slice(0,100).map(v=>String(v).slice(0,90)),passId:a.passId?String(a.passId).slice(0,40):undefined,last:num(a.last)?a.last:undefined})});
   (Array.isArray(s.hidePass)?s.hidePass:[]).forEach(v=>out.hidePass.push(String(v).slice(0,40)));
   if(num(s.aiCap))out.aiCap=Math.max(0,Math.min(200,s.aiCap));
   return out;
@@ -1148,6 +1162,7 @@ function merge(a,b){
   out.hist=[...(a.hist||[])];(b.hist||[]).forEach(h=>{if(!out.hist.some(o=>o.t===h.t&&o.m===h.m))out.hist.push(h)});out.hist.sort((x,y)=>x.t-y.t);out.hist=out.hist.slice(-400);
   out.wk0=[a.wk0,b.wk0].filter(Boolean).sort()[0];
   if(a.seed2||b.seed2)out.seed2=1;
+  if(a.why||b.why)out.why={...(b.why||{}),...(a.why||{})};
   if(a.cats||b.cats){out.cats=[...(a.cats||[])];(b.cats||[]).forEach(g=>{if(!out.cats.some(o=>o[0]===g[0]))out.cats.push(g)})}
   if(a.syn||b.syn)out.syn={...(b.syn||{}),...(a.syn||{})};
   if(a.bat||b.bat){out.bat=[...(a.bat||[])];(b.bat||[]).forEach(x=>{if(!out.bat.some(o=>o.id===x.id))out.bat.push(x)});out.bmap={...(b.bmap||{}),...(a.bmap||{})}}
@@ -1196,7 +1211,9 @@ function panelIO(){
 /* one picker for practice and tests: type of exercise, level, groups and single words; Listening also lists whole passages */
 function panelPick(mode,focus){
   const isTest=mode==="test",learnedAll=ALL.filter(learned);
-  const start=sel.size?ALL.filter(x=>sel.has(x.id)):isTest?(learnedAll.length>=5?learnedAll:ALL):pracWords();
+  let last=[];try{last=JSON.parse(localStorage.getItem("vocab-lastpick-"+(isTest?"t":"p"))||"[]")}catch(e){}
+  const lastWs=ALL.filter(x=>last.includes(x.id));
+  const start=sel.size?ALL.filter(x=>sel.has(x.id)):lastWs.length?lastWs:isTest?(learnedAll.length>=5?learnedAll:ALL):pracWords();
   const psel=new Set(start.map(x=>x.id));
   const pgHtml=()=>buckets(ALL).map(([gk,gn,items])=>`<div class="pgrp" data-g="${esc(gk)}"><div class="pgh"><label class="ck"><input type="checkbox" data-g="${esc(gk)}" aria-label="Chọn cả nhóm ${esc(gn)}"><i></i></label><button class="pexp" aria-expanded="false">${esc(gn)}<span></span><i></i></button></div>
     <div class="pw"><div><div class="chips">${items.map(x=>`<label class="chip"><input type="checkbox" data-id="${esc(x.id)}"> ${esc(x.w)} <small>${learned(x)?Math.round(rNow(x)*100)+"%":"mới"}</small></label>`).join("")}</div></div></div></div>`).join("");
@@ -1280,7 +1297,7 @@ function panelPick(mode,focus){
     if(whole()){
       const level=curLv,m=$("pgMsg"),words=shuffle(ALL.filter(x=>psel.has(x.id))).slice(0,10).map(x=>x.w);
       const spec={easy:"5-6 short sentences, very common words, simple present or past",medium:"7-8 sentences, A2-B1 level",hard:"6-8 longer sentences, B1-B2, natural spoken style"}[level];
-      const prompt=`Write an English listening passage for Vietnamese learners. ${spec}. Use these words: ${JSON.stringify(words)}. Put each of these words in [square brackets]${level==="hard"?", and also bracket 3 other useful words":""}. JSON only: {"title":"Vietnamese title","s":[{"en":"sentence","vi":"Vietnamese translation"}],"q":[{"q":"Vietnamese gist question","o":["4 Vietnamese options"],"a":0}]} with ${level==="easy"?2:3} questions, a = index of the right option.`;
+      const prompt=`Write an English listening passage for Vietnamese learners. ${spec}. Every sentence must sound natural, like real spoken English, with natural word combinations; never force a word into an odd sentence. Use these words: ${JSON.stringify(words)}. Put each of these words in [square brackets]${level==="hard"?", and also bracket 3 other useful words":""}. JSON only: {"title":"Vietnamese title","s":[{"en":"sentence","vi":"Vietnamese translation"}],"q":[{"q":"Vietnamese gist question","o":["4 Vietnamese options"],"a":0}]} with ${level==="easy"?2:3} questions, a = index of the right option.`;
       $("pgo").disabled=true;m.className="msg";m.innerHTML='<span class="dots">AI đang viết bài</span>';
       if(!aiLeft()){m.className="msg err";m.textContent="Đã hết lượt AI hôm nay, đổi giới hạn trong Giọng đọc & dữ liệu.";return}
       const v=await aiJson(prompt,{modelTier:"quick"});
@@ -1290,6 +1307,7 @@ function panelPick(mode,focus){
       st.pass.push(p);save();m.className="msg";m.textContent="Đã tạo: "+p.title;drawPass();return;
     }
     const use=ALL.filter(x=>psel.has(x.id)&&fits(x));closePanel();
+    try{localStorage.setItem("vocab-lastpick-"+(isTest?"t":"p"),JSON.stringify([...psel]))}catch(e){}
     if(isTest)startTest(f,shuffle(use).slice(0,+$("tn").value));else{const ws=use.slice(0,cap);startLesson(buildPractice(f,ws),null,{focus:f,lv:curLv,mode:"prac",ids:ws.map(x=>x.id)})}
   };
   sync();
@@ -1432,7 +1450,8 @@ function render(){
   }else if(T.k==="cloze"){
     h=`${lab}<p class="esrc">${clozeHtml(x)}</p><div class="opts">${opts(x,"w")}</div>`;
   }else if(T.k==="mean"){
-    h=`${lab}<p class="esrc">${esc(x.ex)}</p><p class="small">Câu trên có nghĩa là gì?</p><div class="opts one">${optsSent(x)}</div>`;
+    h=`${lab}<p class="esrc">${esc(x.ex)}</p><div class="rdbar"><button class="btn ghost" data-say="${esc(x.ex)}">${SPK} Nghe câu</button><button class="btn ghost" data-say="${esc(x.ex)}" data-rate=".65">Nghe chậm</button></div><p class="small">Câu trên có nghĩa là gì?</p><div class="opts one">${optsSent(x)}</div>`;
+    say(x.ex,LVRATE[curLv]);
   }else if(T.k==="match"){
     L.m={sel:null,done:0,miss:0};
     const en=shuffle(T.xs.slice()),vi=shuffle(T.xs.slice());
@@ -1507,11 +1526,52 @@ const correctOf=a=>a.k==="mean"?plain(a.x.exVi):a.k==="mc"||a.k==="lmean"?a.x.vi
 const promptOf=a=>a.k==="mc"?a.x.w:a.k==="cloze"||a.k==="clozet"||a.k==="mean"||a.k==="lgap"?a.x.ex:a.k==="listen"||a.k==="lmean"||a.k==="ldict"?"(nghe) "+a.x.w:a.k==="trans"||a.k==="strans"?plain(a.x.exVi):a.k==="sent"?"Viết một câu tiếng Anh có từ "+a.x.w:a.x.vi;
 function givenNow(){const st_=$("stage");if(!st_)return "";const o=st_.querySelector(".opt.bad span");if(o)return o.textContent.trim();
   const i=st_.querySelector("#hText,textarea,input:not([type=checkbox]):not([type=radio])");return i?i.value.trim():""}
-const whyCache={};
+const whyCache={},whyThread={},whyItem={};
 function whyBtn(a){return aiOK()&&a.k!=="match"?`<button class="aiwhy" data-why="1">Vì sao sai? Hỏi AI</button><div class="aiexp" hidden></div>`:""}
+const whyCtx=a=>{const x=a.x;return `Dạng bài: ${LABEL[a.k]||a.k}
+Từ đang học: ${x.w}${x.pos?" ("+x.pos+")":""} = ${x.vi}
+Câu ví dụ: ${x.ex||""}${x.exVi?" ("+plain(x.exVi)+")":""}
+Câu hỏi: ${promptOf(a)}
+Đáp án đúng: ${correctOf(a)}
+Học sinh trả lời: ${a.given||"(không trả lời / bỏ qua)"}`};
+/* the explanation, then any follow-up questions and answers, then a box to ask more */
+function drawThread(box,key){
+  const th=whyThread[key]||[];
+  box.innerHTML=th.map(m=>m.me?`<div class="aiq">${esc(m.t)}</div>`:`<div class="aimsg">${esc(m.t)}</div>`).join("")+
+  `<div class="aichips">${["Cho thêm 2 ví dụ","Phân biệt với từ dễ nhầm","Cách dùng và ngữ pháp","Mẹo nhớ từ này"].map(q=>`<button class="aichip" data-q="${q}">${q}</button>`).join("")}</div>
+  <form class="aiask" data-key="${esc(key)}"><input placeholder="Hỏi thêm về từ hoặc câu này…" aria-label="Hỏi thêm AI" maxlength="300"><button class="btn" type="submit">Hỏi</button></form>`;
+  box.scrollTop=box.scrollHeight;
+}
+function saveWhy(key){
+  const th=whyThread[key];if(!th)return;st.why=st.why||{};
+  st.why[key]={t:Date.now(),m:th.map(o=>o.me?{me:1,t:o.t.slice(0,600)}:{t:o.t.slice(0,2500)})};
+  const ks=Object.keys(st.why);if(ks.length>150)ks.sort((a,b)=>st.why[a].t-st.why[b].t).slice(0,ks.length-150).forEach(k=>delete st.why[k]);
+  save();
+}
+const whyKey=a=>[a.x.id,a.k,a.given].join("|");
+async function askMore(key,q,box){
+  const a=whyItem[key];if(!a||!q.trim())return;
+  const th=whyThread[key]=whyThread[key]||[];th.push({me:1,t:q.trim()});drawThread(box,key);
+  box.querySelectorAll(".aiask input,.aiask button,.aichip").forEach(el=>el.disabled=true);
+  box.insertAdjacentHTML("beforeend",'<div class="aimsg"><span class="dots">AI đang trả lời</span></div>');box.scrollTop=box.scrollHeight;
+  const prompt=`Bạn là giáo viên tiếng Anh cho học sinh Việt Nam, đang giải đáp về một câu học sinh làm sai.
+${whyCtx(a)}
+Cuộc trò chuyện đến giờ:
+${th.slice(0,-1).map(m=>(m.me?"Học sinh: ":"Giáo viên: ")+m.t).join("\n")}
+Câu hỏi mới của học sinh: ${q.trim()}
+Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, đi thẳng vào câu hỏi; có ví dụ tiếng Anh kèm nghĩa khi hữu ích. Không chào hỏi.
+Chỉ trả về JSON: {"answer":"..."}`;
+  const v=await aiJson(prompt,{modelTier:"quick"});
+  const t=v&&typeof v==="object"?String(v.answer||v.why||"").trim():typeof v==="string"?v.trim():"";
+  if(t){th.push({t});saveWhy(key)}else th.push({t:aiErr||"Không gọi được AI, thử lại sau."});
+  drawThread(box,key);
+}
+document.addEventListener("submit",e=>{const f=e.target.closest(".aiask");if(!f)return;e.preventDefault();const i=f.querySelector("input");const q=i.value;i.value="";askMore(f.dataset.key,q,f.parentElement)});
+document.addEventListener("click",e=>{const c=e.target.closest(".aichip");if(!c)return;const box=c.closest(".aiexp"),f=box&&box.querySelector(".aiask");if(f)askMore(f.dataset.key,c.dataset.q,box)});
 async function askWhy(a,btn){
   const box=btn.nextElementSibling;box.hidden=false;btn.disabled=true;
-  const key=[a.x.id,a.k,a.given].join("|");
+  const key=whyKey(a);whyItem[key]=a;
+  const saved=st.why&&st.why[key];if(saved&&!whyThread[key]){whyThread[key]=saved.m.map(o=>({...o}));whyCache[key]=(saved.m[0]||{}).t||""}
   if(!whyCache[key]){
     box.innerHTML='<span class="dots">AI đang xem câu trả lời của bạn</span>';
     const x=a.x,prompt=`Bạn là giáo viên tiếng Anh cho học sinh Việt Nam. Học sinh vừa làm sai một câu luyện từ vựng.
@@ -1528,11 +1588,13 @@ Chỉ trả về JSON: {"why":"..."}`;
     if(!t){box.innerHTML=`<span class="err">${esc(aiErr||"Không gọi được AI, thử lại sau.")}</span>`;btn.disabled=false;return}
     whyCache[key]=t;
   }
-  box.textContent=whyCache[key];btn.hidden=true;
+  if(!whyThread[key]){whyThread[key]=[{t:whyCache[key]}];saveWhy(key)}
+  drawThread(box,key);btn.hidden=true;
 }
 function result(ok,near,title,msg,given){
-  const T=L.t[L.i],x=T.x,now=Date.now(),sec=(now-L.at)/1000;
+  const T=L&&L.t[L.i];if(!T)return;const x=T.x,now=Date.now(),sec=(now-L.at)/1000;
   if(x&&x.id)L.hw[x.id]=L.hw[x.id]!==false&&!!ok;
+  if(!ok&&x&&T.k!=="match"&&!(L.wr=L.wr||[]).some(a=>a.x===x&&a.k===T.k))L.wr.push({x,k:T.k,given:given||givenNow()||"(bỏ qua)"});
   L.n++;if(ok)L.ok++;
   st.log[dstr(now)]=(st.log[dstr(now)]||0)+1;
   if(T.rev&&!T.retry&&!L.graded[x.id]&&T.k!=="match"){
@@ -1558,10 +1620,17 @@ function result(ok,near,title,msg,given){
   if(!ok){const a={x,k:T.k,given:given||givenNow()},d=$("fbmsg").querySelector("div:last-child");if(d&&whyBtn(a)){d.insertAdjacentHTML("beforeend",whyBtn(a));L.why=a}}
   $("go").textContent="Tiếp tục";$("go").disabled=false;$("skip").hidden=true;L.phase="fb";
   $("pf").style.width=((L.i+1)/L.t.length*100)+"%";
-  if(ok&&["mc","rmc","type","cloze","clozet","ldict"].includes(T.k))say(T.k==="cloze"||T.k==="clozet"?x.ex:x.w);
+  if(ok&&["mc","rmc","type","ldict"].includes(T.k))say(x.w);
+  /* reading: after every answer, show the word with its pronunciation and read the whole sentence aloud */
+  if(["cloze","clozet","mean"].includes(T.k)&&!L.test){
+    const e=document.querySelector("#stage .esrc");
+    if(e&&!document.querySelector("#stage .rdw"))e.insertAdjacentHTML("afterend",`<div class="rdw"><b>${esc(x.w)}</b><span class="ipa">${ipaHtml(x)}</span><button class="spk" data-say="${esc(x.w)}" aria-label="Nghe từ">${SPK}</button>
+      ${T.k==="mean"?"":`<button class="btn ghost" data-say="${esc(x.ex)}">${SPK} Nghe cả câu</button><button class="btn ghost" data-say="${esc(x.ex)}" data-rate=".65">Nghe chậm</button>`}</div>`);
+    say(T.k==="mean"?x.w:x.ex,LVRATE[curLv]);
+  }
 }
 function check(skip){
-  const T=L.t[L.i],x=T.x;
+  const T=L&&L.t[L.i];if(!T)return;const x=T.x;
   if(["mc","rmc","listen","lmean","lgap","cloze","mean"].includes(T.k)){
     const id=skip?null:L.pick;if(!skip&&!id)return;
     const ok=id===x.id;
@@ -1628,7 +1697,8 @@ async function checkWrite(skip){
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
     const prompt=`Grade a Vietnamese learner's English ${T.k==="trans"?"translation":"sentence"}. Word: "${x.w}".${T.k==="trans"?` Source: "${plain(x.exVi)}".`:""}
 Text: """${text.slice(0,300)}"""
-JSON only: {"v":"good|minor|wrong","fix":"corrected text","n":"Vietnamese note, max 15 words"}`;
+Rules: "good" = correct and natural, the way a native speaker would say it; "minor" = understandable but with small grammar or spelling mistakes, or it sounds unnatural (odd word combination); "wrong" = the word is used with the wrong meaning or the sentence does not make sense. "fix" = a natural version of the learner's own idea that a native speaker would really say (same as the text if good). "n" = Vietnamese note on the main mistake or why it sounds unnatural.
+JSON only: {"v":"good|minor|wrong","fix":"natural corrected text","n":"Vietnamese note, max 20 words"}`;
     v=await aiJson(prompt,{modelTier:"quick",signal:ac.signal});
     clearTimeout(to);
     if(!L||L.t[L.i]!==T)return;
@@ -1938,6 +2008,8 @@ function main(){
   if(!L)return;
   if(L.pass)return passMain();
   if(L.phase==="intro"||L.phase==="fb"){
+    /* a second tap while the card is sliding away must not skip a question */
+    L.phase="moving";
     if(L.i+1>=L.t.length)return transition(finish);
     return transition(()=>{L.i++;render()});
   }
@@ -1963,6 +2035,13 @@ const HMODE={all:"Ôn các từ đã chọn",match:"Nối từ",trans:"Dịch c�
 const DOW=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function fmtDur(ms){const s=Math.max(1,Math.round(ms/1000));if(s<60)return s+" giây";const m=Math.floor(s/60);if(m<60)return m+" phút"+(s%60?" "+(s%60)+" giây":"");return Math.floor(m/60)+" giờ"+(m%60?" "+(m%60)+" phút":"")}
+/* the wrong answers of one history entry, each with its saved AI explanation (or a button to ask) */
+function hItems(h){return (h.wr||[]).map(o=>{const x=ALL.find(y=>y.id===o.i);return x?{x,k:o.k,given:o.g}:null}).filter(Boolean)}
+function hWrong(h,i){
+  const it=hItems(h);if(!it.length)return "";
+  return `<p class="small">Câu sai (${it.length})</p><ul class="wrong hwr"><li class="h"><span>Câu hỏi</span><span>Đáp án đúng</span><span>Bạn trả lời</span></li>${it.map((a,j)=>{const had=st.why&&st.why[whyKey(a)];
+    return `<li><span>${esc(promptOf(a))}</span><b>${esc(correctOf(a))} <button class="spk" data-say="${esc(a.x.w)}" aria-label="Nghe ${esc(a.x.w)}">${SPK}</button></b><s>${esc(a.given)}</s>${aiOK()||had?`<div class="whyrow"><button class="aiwhy" data-hw="${i}:${j}">${had?"Xem lời giải thích AI ("+had.m.length+")":"Vì sao sai? Hỏi AI"}</button><div class="aiexp" hidden></div></div>`:""}</li>`}).join("")}</ul>`;
+}
 function panelHist(){
   let flt="all";
   const isTest=h=>h.m==="test"||h.m==="ptest";
@@ -1981,8 +2060,8 @@ function panelHist(){
         return `<div class="hi ${isTest(h)?"t":""}"><button class="hib" data-h="${i}" aria-expanded="false"><span class="htm">${hhmm(h.t)}<small>${hhmm(h.e)}</small></span>
         <span class="hwhat"><b>${HKIND[h.m]||"Ôn tập"}${what?" · "+esc(what):""}</b><small>${h.lv&&LV[h.lv]?LV[h.lv]+" · ":""}${fmtDur(h.e-h.t)}${good.length+bad.length?" · "+(good.length+bad.length)+" từ":""}${h.q?' · <em class="hq">dừng giữa chừng</em>':""}</small></span>
         <span class="hsc ${pct>=80?"ok":pct>=50?"mid":"bad"}">${h.ok}/${h.n}<small>${pct}%</small></span></button>
-        <div class="hdet" hidden>${good.length+bad.length?`${bad.length?`<p class="small">Sai (${bad.length})</p><div class="hws bad">${wl(bad).map(w=>`<span>${w}</span>`).join("")}</div>`:""}${good.length?`<p class="small">Đúng (${good.length})</p><div class="hws">${wl(good).map(w=>`<span>${w}</span>`).join("")}</div>`:""}
-        <div class="row2">${bad.length?`<button class="btn" data-hredo="${i}" data-which="x">Ôn lại ${bad.length} từ sai</button>`:""}<button class="btn ghost" data-hredo="${i}" data-which="all">Ôn lại cả ${good.length+bad.length} từ</button></div>`:`<p class="small">Bài này được làm trước khi có lịch sử chi tiết nên không có danh sách từ.</p>`}</div></div>`}).join("")}).join("")}</section>`}).join("");
+        <div class="hdet" hidden>${hWrong(h,i)}${good.length+bad.length?`${bad.length?`<p class="small">Sai (${bad.length})</p><div class="hws bad">${wl(bad).map(w=>`<span>${w}</span>`).join("")}</div>`:""}${good.length?`<p class="small">Đúng (${good.length})</p><div class="hws">${wl(good).map(w=>`<span>${w}</span>`).join("")}</div>`:""}
+        <div class="row2">${bad.length?`<button class="btn" data-hredo="${i}" data-which="x">Ôn lại ${bad.length} từ sai</button>`:""}<button class="btn ghost" data-hredo="${i}" data-which="all">Ôn lại cả ${good.length+bad.length} từ</button>${h.m==="pass"||h.m==="ptest"?"":`<button class="btn ghost" data-harch="${i}">${st.arch.some(a=>a.hist===h.t)?"Đã lưu vào lưu trữ":"Lưu vào lưu trữ"}</button>`}</div>`:`<p class="small">Bài này được làm trước khi có lịch sử chi tiết nên không có danh sách từ.</p>`}</div></div>`}).join("")}).join("")}</section>`}).join("");
   };
   const tot=st.hist.reduce((a,h)=>a+(h.e-h.t),0);
   openPanel("Lịch sử học",`<p class="small">Mỗi lần học, ôn tập hay kiểm tra, kể cả dừng giữa chừng, đều được ghi lại theo tuần. Bấm vào một dòng để xem từ đúng, từ sai. Tổng cộng ${st.hist.length} lần · ${fmtDur(tot||1000)}.</p>
@@ -1990,6 +2069,13 @@ function panelHist(){
   draw();
   $("hflt").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;flt=b.dataset.v;$("hflt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()};
   $("hlist").onclick=e=>{
+    const hw=e.target.closest("[data-hw]");
+    if(hw){const [hi,j]=hw.dataset.hw.split(":").map(Number),h=st.hist[hi],a=h&&hItems(h)[j];if(a)askWhy(a,hw);return}
+    const ha=e.target.closest("[data-harch]");
+    if(ha){const h=st.hist[+ha.dataset.harch];if(!h||st.arch.some(a=>a.hist===h.t))return;const ids=[h.w,h.x].filter(Boolean).join("|").split("|").filter(id=>ALL.some(x=>x.id===id));if(!ids.length)return;
+      const focus=h.f&&!h.f.startsWith("m:")&&FOCUS[h.f]?h.f:"word",d=new Date(h.t);
+      archSet({focus,lv:LV[h.lv]?h.lv:curLv,mode:isTest(h)?"test":"prac",ids},`${HKIND[h.m]||"Ôn tập"}${FOCUS[focus]?" · "+FOCUS[focus]:""} · ${d.getDate()}/${d.getMonth()+1} ${hhmm(h.t)} · ${ids.length} từ`,h.n?Math.round(h.ok/h.n*100):0);
+      st.arch[st.arch.length-1].hist=h.t;save();ha.textContent="Đã lưu vào lưu trữ";return}
     const r=e.target.closest("[data-hredo]");
     if(r){const h=st.hist[+r.dataset.hredo];if(!h)return;const ids=(r.dataset.which==="x"?h.x:[h.w,h.x].filter(Boolean).join("|")).split("|");
       const ws=ALL.filter(x=>ids.includes(x.id));if(!ws.length)return;closePanel();startLesson(buildPractice("word",ws),null,{focus:"word",lv:curLv,mode:"prac",ids:ws.map(x=>x.id)});return}
@@ -2022,8 +2108,17 @@ function logHist(early){
   L.logged=1;
   const A=L.test&&L.test.ans,m=L.test?"test":L.hf==="daily"?"daily":"prac";
   st.hist.push({t:L.t0,e:Date.now(),m,f:(L.test&&L.test.focus)||(L.meta&&L.meta.focus)||(L.hf&&L.hf!=="daily"?"m:"+L.hf:""),lv:L.hf==="daily"?"":L.lv,
-    n:A?A.length:L.n,ok:A?A.filter(a=>a.ok).length:L.ok,w:ids.filter(i=>L.hw[i]).join("|"),x:ids.filter(i=>!L.hw[i]).join("|"),q:early?1:0});
+    n:A?A.length:L.n,ok:A?A.filter(a=>a.ok).length:L.ok,w:ids.filter(i=>L.hw[i]).join("|"),x:ids.filter(i=>!L.hw[i]).join("|"),q:early?1:0,
+    wr:(A?A.filter(a=>!a.ok&&a.k!=="match"):(L.wr||[])).slice(0,40).map(a=>({i:a.x.id,k:a.k,g:String(a.given||"").slice(0,160)}))});
   st.hist=st.hist.slice(-400);save();
+}
+/* list of wrong answers with the right answer and an AI button for each (practice and tests) */
+function wrongList(s,wrong,canRedo=true){
+  if(!wrong.length)return;
+  s.insertAdjacentHTML("beforeend",`<h3 style="margin:6px 0 0;align-self:flex-start">Câu sai (${wrong.length})</h3><ul class="wrong"><li class="h"><span>Câu hỏi</span><span>Đáp án đúng</span><span>Bạn trả lời</span></li>${wrong.map((a,i)=>`<li style="--i:${i}"><span>${esc(promptOf(a))}</span><b>${esc(correctOf(a))} <button class="spk" data-say="${esc(a.x.w)}" aria-label="Nghe ${esc(a.x.w)}">${SPK}</button></b><s>${esc(a.given)}</s>${aiOK()?`<div class="whyrow"><button class="aiwhy" data-wi="${i}">Vì sao sai? Hỏi AI</button><div class="aiexp" hidden></div></div>`:""}</li>`).join("")}</ul>
+  ${canRedo?`<button class="btn ghost" id="redo">Ôn lại ${new Set(wrong.map(a=>a.x)).size} từ sai</button>`:""}`);
+  s.querySelectorAll("[data-wi]").forEach(b=>b.onclick=()=>askWhy(wrong[+b.dataset.wi],b));
+  if($("redo"))$("redo").onclick=()=>{const ws=[...new Set(wrong.map(a=>a.x))];startLesson(buildPractice("word",ws),null,{focus:"word",lv:curLv,mode:"prac",ids:ws.map(x=>x.id)})};
 }
 function finish(){
   logHist(false);
@@ -2032,8 +2127,9 @@ function finish(){
   const s=$("stage");s.className="q done";
   s.innerHTML=`<h2>Xong bài rồi!</h2><div class="nums" style="justify-content:center"><div class="num"><b id="d1">0</b><span>từ mới vào lịch ôn</span></div><div class="num"><b id="d2">0</b><span>trả lời đúng</span></div><div class="num"><b id="d3">0</b><span>ngày học liên tiếp</span></div></div><p class="small">Những từ sai đã được hỏi lại ngay trong bài và sẽ quay lại sớm hơn ở lần ôn tới.</p>`;
   countUp($("d1"),L.learned);countUp($("d2"),acc,"%");countUp($("d3"),streak());
+  wrongList(s,L.wr||[]);
   if(L.meta){const m=L.meta;s.append(saveBtn(()=>archSet(m,`${FOCUS[m.focus]||"Ôn tập"} · ${m.ids.length} từ`,acc)))}
-  setFb("ok","Làm tốt lắm","");$("go").textContent="Về trang chính";$("go").disabled=false;$("skip").hidden=true;
+  setFb(acc>=70?"ok":"bad",acc>=70?"Làm tốt lắm":"Cần ôn thêm",acc>=70?"":"Xem lại các câu sai ở trên, bấm Hỏi AI nếu chưa hiểu.");$("go").textContent="Về trang chính";$("go").disabled=false;$("skip").hidden=true;
 }
 function finishTest(){
   hush();L.phase="done";$("pf").style.width="100%";$("lcount").textContent="";
@@ -2043,11 +2139,9 @@ function finishTest(){
   const s=$("stage");s.className="q done";
   s.innerHTML=`<h2>Kết quả · ${esc(FOCUS[L.test.focus])}</h2>
   <div class="ring" id="ring"><div><b>${score}/${n}</b><span>${pct}% · ${Math.floor(ms/60000)} phút ${Math.round(ms%60000/1000)} giây</span></div></div>
-  ${wrong.length?`<h3 style="margin:6px 0 0;align-self:flex-start">Câu sai (${wrong.length})</h3><ul class="wrong"><li class="h"><span>Câu hỏi</span><span>Đáp án đúng</span><span>Bạn trả lời</span></li>${wrong.map((a,i)=>`<li style="--i:${i}"><span>${esc(promptOf(a))}</span><b>${esc(correctOf(a))}</b><s>${esc(a.given)}</s>${aiOK()&&a.k!=="match"?`<div class="whyrow"><button class="aiwhy" data-wi="${i}">Vì sao sai? Hỏi AI</button><div class="aiexp" hidden></div></div>`:""}</li>`).join("")}</ul>
-  <button class="btn ghost" id="redo">Ôn lại ${wrong.length} từ sai</button>`:`<p>Đúng hết, tuyệt vời!</p>`}`;
+  ${wrong.length?"":`<p>Đúng hết, tuyệt vời!</p>`}`;
+  wrongList(s,wrong);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$("ring");if(r)r.style.setProperty("--p",pct)}));
-  s.querySelectorAll("[data-wi]").forEach(b=>b.onclick=()=>askWhy(wrong[+b.dataset.wi],b));
-  if($("redo"))$("redo").onclick=()=>{const ws=[...new Set(wrong.map(a=>a.x))];startLesson(buildPractice("word",ws),null,{focus:"word",lv:curLv,mode:"prac",ids:ws.map(x=>x.id)})};
   if(L.meta){const m=L.meta;s.append(saveBtn(()=>archSet(m,`Bài kiểm tra ${FOCUS[m.focus]||""} · ${m.ids.length} từ`,pct)))}
   setFb(pct>=80?"ok":"bad",pct>=80?"Làm tốt lắm":"Cần ôn thêm",pct>=80?"":"Các từ sai đã được đưa về lịch ôn sớm hơn.");
   $("go").textContent="Về trang chính";$("go").disabled=false;$("skip").hidden=true;
@@ -2268,6 +2362,7 @@ $("stage").addEventListener("click",e=>{
   const o=e.target.closest(".opt");if(o)pick(o.dataset.id);
 });
 document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest(".aiask"))return;
   if(!L){if(e.key==="Escape"){$("sheet").hidden=true;if(!$("meme").hidden)$("meme").click();closePanel();drawer(false)}return}
   if(e.key==="Escape"){quit();return}
   if(e.key==="Enter"){
@@ -2326,14 +2421,14 @@ const EN={"Trang chủ":"Home","Ôn tập":"Practice","Sắp có":"Soon","Bài k
 "Chưa học từ này.":"Not learned yet.","Xem trên từ điển Cambridge":"See it in the Cambridge Dictionary","Tra phiên âm trên Cambridge":"Check pronunciation on Cambridge","Sửa từ này":"Edit this word","Lưu":"Save","Đã lưu.":"Saved.","Điền chỗ trống bằng AI":"Fill blanks with AI","Xoá từ":"Delete word","Nghĩa tiếng Việt":"Vietnamese meaning","Phiên âm UK":"UK pronunciation","Phiên âm US":"US pronunciation","Loại từ":"Part of speech","Hình (emoji)":"Picture (emoji)","Nhóm":"Group","Câu ví dụ (có chứa từ)":"Example sentence (containing the word)","Câu dịch, đặt nghĩa của từ trong *dấu sao*":"Translation, with the word's meaning in *asterisks*","Mẹo nhớ":"Memory tip","AI đang điền":"AI is filling in","Đã điền chỗ trống, kiểm tra rồi bấm Lưu.":"Blanks filled; check them, then press Save.",
 "Câu trên có nghĩa là gì?":"What does this sentence mean?","Câu mẫu":"Example","Câu sửa lại":"Corrected","Nhận xét":"Note","AI đang chấm":"AI is grading","Dịch chính xác!":"Perfect translation!","Câu hay lắm!":"Great sentence!","Gần đúng, xem chỗ sửa":"Almost, see the fix","Chưa dùng từ mới":"New word not used","Câu hơi ngắn":"Sentence too short","Viết ít nhất 4 từ nhé.":"Write at least 4 words.","Đã dùng đúng từ":"Word used correctly","So với câu mẫu để kiểm tra ngữ pháp.":"Compare with the example to check grammar.","Chưa chấm được lúc này, so với câu mẫu nhé.":"Couldn't grade right now, compare with the example.","Bỏ qua câu này":"Sentence skipped","Đọc câu mẫu rồi thử lại lần sau.":"Read the example and try again later.","Phần tô màu là từ mới, câu dịch phải dùng từ đó. Ctrl + Enter để kiểm tra.":"The highlighted part is the new word; your translation must use it. Ctrl + Enter to check.","Viết một câu có dùng từ này. Ctrl + Enter để kiểm tra.":"Write a sentence using this word. Ctrl + Enter to check.",
 "Từ mới":"New word","thẻ ghi nhớ":"flashcard","chọn nghĩa đúng":"choose the meaning","chọn từ tiếng Anh":"choose the English word","nghe và chọn từ":"listen and choose the word","nghe và chọn nghĩa":"listen and choose the meaning","nghe và viết lại từ":"listen and write the word","nghe câu, điền từ còn thiếu":"listen and fill the gap","tự điền từ vào câu":"type the missing word","nối từ với nghĩa":"match words and meanings","tự viết từ tiếng Anh":"write the English word","điền từ vào câu":"fill in the sentence","đọc hiểu câu":"sentence comprehension","dịch câu sang tiếng Anh":"translate into English","viết câu tiếng Anh":"write an English sentence","Bài nghe":"Listening passage",
-"Chưa nghe":"Not heard","Gemini API":"Gemini API","Dán key lấy từ Google AI Studio.":"Paste a key from Google AI Studio.","Tự chọn Flash-Lite":"Auto: Flash-Lite","Để trống thì trang tự chọn model Flash-Lite (nhanh nhất). Muốn đổi, bấm \"Lấy danh sách model\" rồi chọn trong danh sách.":"Leave empty to auto-pick a Flash-Lite model (fastest). To change it, press \"Get model list\" and pick one.","Đang hỏi Google…":"Asking Google…","Gemini trả lời quá chậm (hơn 40 giây). Bấm Lấy danh sách model để chuyển sang Flash-Lite.":"Gemini is too slow (over 40 s). Press Get model list to switch to Flash-Lite.","Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Running inside Claude, so the page uses Claude; the Gemini key is only used on the standalone site.","Dán key lấy từ Google AI Studio. Key chỉ lưu trong trình duyệt này, không nằm trong code, file xuất hay dữ liệu đồng bộ.":"Paste a key from Google AI Studio. It is stored only in this browser, never in the code, exports or synced data.","API key":"API key","Hiện":"Show","Ẩn":"Hide","Tên model":"Model name","Tên model Gemini":"Gemini model name","Chép đúng tên model trong AI Studio. Nên dùng model Flash hoặc Flash-Lite của gói miễn phí.":"Copy the exact model name from AI Studio. Flash or Flash-Lite models on the free tier work well.","Kiểm tra key":"Test key","Lấy danh sách model":"Get model list","Đang hỏi Google":"Asking Google","Key này chưa có model văn bản nào.":"This key has no text models.","Tên model phải là mã đầy đủ, ví dụ dạng gemini-…-flash-lite, không phải chữ \"Flash\". Bấm \"Lấy danh sách model\" để trang tự hỏi Google và chọn model Flash-Lite hoặc Flash.":"The model name must be the full ID, like gemini-…-flash-lite, not just \"Flash\". Press \"Get model list\" to let the page ask Google and pick a Flash-Lite or Flash model.","Xoá key":"Delete key","Đã lưu key trên trình duyệt này.":"Key saved in this browser.","Đã xoá key.":"Key deleted.","Chưa có key.":"No key yet.","Đang thử":"Testing","Gemini trả lời lạ, thử model khác.":"Unexpected reply from Gemini, try another model.","Hết hạn mức miễn phí, thử lại sau.":"Free quota used up, try later.","Key không hợp lệ hoặc bị chặn.":"Key invalid or blocked.","Không gọi được Gemini.":"Couldn't reach Gemini.","Gemini báo hết hạn mức miễn phí, thử lại sau.":"Gemini free quota used up, try later.","Key Gemini không hợp lệ hoặc bị chặn.":"Gemini key invalid or blocked.","Không tìm thấy model, kiểm tra tên model.":"Model not found, check the model name.","Cách lấy key an toàn":"How to get a key safely","Giới hạn AI mỗi ngày":"Daily AI limit","AI chỉ được gọi khi chấm câu tự do, tạo bài nghe và tự điền từ mới. Hết lượt thì trang tự chấm bằng câu mẫu. Đặt 0 để tắt hẳn AI.":"AI is only called to grade free sentences, write listening passages and fill in new words. When the limit is reached the page checks against example sentences. Set 0 to turn AI off.","Số lượt AI mỗi ngày":"AI calls per day","Đã hết lượt AI hôm nay, đổi giới hạn trong Giọng đọc & dữ liệu.":"Today's AI limit is used up; change it in Voice & data.","Hết lượt AI hôm nay, so với câu mẫu để kiểm tra ngữ pháp.":"AI limit reached today; compare with the example to check grammar.","nghe rồi nói lại":"listen and repeat","nói từ tiếng Anh":"say the English word","đọc to câu":"read the sentence aloud","nghe và nói theo câu":"listen and repeat the sentence","nói câu tiếng Anh":"say it in English","Nghe mẫu":"Model","Nói từ tiếng Anh có nghĩa này.":"Say the English word with this meaning.","Nghe rồi nói lại cả câu.":"Listen, then repeat the whole sentence.","Hiện câu":"Show sentence","Thử bật micro lại":"Try the mic again","Nói câu này bằng tiếng Anh, phải có từ mới.":"Say this in English, using the new word.","Bấm để nói":"Tap to speak","Bấm micro rồi nói":"Tap the mic and speak","Bấm micro rồi nói · được nói 2 lần":"Tap the mic and speak · 2 tries","Đang nghe… nói xong bấm lại micro":"Listening… tap the mic again when done","Đang nghe… cứ nói, máy tự dừng khi bạn ngừng":"Listening… it stops when you stop talking","Đang xử lý…":"Processing…","Bấm micro để nói lại":"Tap the mic to try again","Chưa nghe thấy gì, thử lại nhé.":"Didn't hear anything, try again.","Không nghe rõ, thử lại nhé.":"Couldn't hear clearly, try again.","Bạn chưa cho phép đọc chính tả.":"Dictation was not allowed.","Chưa bật được micro, thử lại.":"Couldn't start the mic, try again.","Máy nghe được":"Heard","Theo mục":"By topic","✨ AI xếp mục":"✨ AI topic sort","✨ AI điền thông tin":"✨ AI fill in","AI xếp mục cho từ":"AI sorts words into topics","AI điền thông tin cho từ":"AI fills in word details","Xếp mục":"Sort","Hoàn tác":"Undo","Đã hoàn tác.":"Undone.","Cho phép AI tạo mục mới":"Let AI create new topics","Điền bằng AI":"Fill with AI","Những từ nào":"Which words","Điền gì":"What to fill","Từ đồng nghĩa (cho từ chưa có)":"Synonyms (for words without them)","Đồng nghĩa:":"Synonyms:","Xoá từ này":"Delete this word","mục mới":"new topic","Vì sao sai? Hỏi AI":"Why was I wrong? Ask AI","AI đang xem câu trả lời của bạn":"AI is looking at your answer","Không gọi được AI, thử lại sau.":"Could not reach the AI, try again later.","Thêm vào từ điển":"Add to dictionary","Thêm từ vào từ điển":"Add word to dictionary","AI đang điền nghĩa":"AI is filling in the meaning","Chỉ nhập chữ tiếng Anh.":"English letters only.","Mục":"Topic","Theo nhóm học":"By study group","Cách chia từ":"How words are grouped","Thuộc nhóm học":"Study group","Nhóm học":"Study groups","Chưa xếp nhóm":"No group","+ Tạo nhóm mới…":"+ New group…","+ Tạo nhóm mới":"+ New group","Tên nhóm":"Group name","Học từ ngày":"From","Đến ngày":"To","Đưa vào nhóm học":"Move to group","Đưa từ vào nhóm học":"Move words to a study group","Chuyển":"Move","Chưa có nhóm học nào.":"No study groups yet.","Xoá?":"Delete?","Xoá nhóm":"Delete group","Chọn nhóm học, hoặc mở nhóm để chọn từng từ":"Pick a study group, or open it to pick single words","Lịch sử học":"History","Học hôm nay":"Today's lesson","Kiểm tra nghe":"Listening test","Ôn các từ đã chọn":"Selected words","dừng giữa chừng":"stopped early","Chưa có lần nào ở mục này.":"Nothing here yet.","Chưa có lịch sử. Làm xong (hoặc dừng giữa chừng) một bài ôn tập hay bài kiểm tra là sẽ thấy ở đây.":"No history yet. Finish (or stop) a practice or a test and it will show up here.","Bài này được làm trước khi có lịch sử chi tiết nên không có danh sách từ.":"This was done before detailed history existed, so there is no word list.","Chủ nhật":"Sunday","Thứ Hai":"Monday","Thứ Ba":"Tuesday","Thứ Tư":"Wednesday","Thứ Năm":"Thursday","Thứ Sáu":"Friday","Thứ Bảy":"Saturday","Kiểm tra lại":"Check again","Máy nghe được · nghe sai thì sửa lại":"Heard · fix it if it misheard you","Bấm micro rồi nói, hoặc gõ vào đây":"Tap the mic and speak, or type here","Máy nghe sai thì sửa chữ, rồi bấm Kiểm tra":"Fix the text if it misheard you, then press Check","Câu mẫu":"Model sentence","Cần nói":"Target","Phát âm tốt!":"Good pronunciation!","Gần đúng, nói rõ hơn chút":"Close, speak a bit more clearly","Lần này đúng rồi!":"Got it this time!","Vẫn chưa đúng":"Still not right","Nghe mẫu rồi thử lại nhé.":"Listen to the model and try again.","Chưa đúng, còn 1 lượt nói":"Not right, 1 try left","Bỏ qua câu nói":"Skip","Xem đáp án":"Show answer","Chưa được":"Not yet","Tạm được":"Okay","Tốt":"Good","Tốt lắm!":"Great!","Cần luyện thêm":"Needs practice","Bấm micro để thử lại.":"Tap the mic to try again.","Nghe mẫu rồi nói lại từ, đọc to câu ví dụ.":"Hear the model and repeat the word; read example sentences aloud.","Nhìn nghĩa tiếng Việt rồi nói từ tiếng Anh, đọc to câu ví dụ.":"See the Vietnamese meaning and say the English word; read examples aloud.","Nói từ từ nghĩa, nghe rồi nói theo cả câu ở tốc độ tự nhiên, nhìn câu Việt nói câu Anh.":"Say words from meanings, repeat whole sentences at natural speed, say Vietnamese sentences in English.","chưa nghe":"not heard","Ôn hôm nay":"Review today","Ôn ngày mai":"Review tomorrow","Gần nhất":"Latest"};
+"Chưa nghe":"Not heard","Gemini API":"Gemini API","Dán key lấy từ Google AI Studio.":"Paste a key from Google AI Studio.","Tự chọn Flash-Lite":"Auto: Flash-Lite","Để trống thì trang tự chọn model Flash-Lite (nhanh nhất). Muốn đổi, bấm \"Lấy danh sách model\" rồi chọn trong danh sách.":"Leave empty to auto-pick a Flash-Lite model (fastest). To change it, press \"Get model list\" and pick one.","Đang hỏi Google…":"Asking Google…","Gemini trả lời quá chậm (hơn 40 giây). Bấm Lấy danh sách model để chuyển sang Flash-Lite.":"Gemini is too slow (over 40 s). Press Get model list to switch to Flash-Lite.","Đang chạy trong Claude nên trang dùng Claude; key Gemini chỉ dùng ở bản web riêng.":"Running inside Claude, so the page uses Claude; the Gemini key is only used on the standalone site.","Dán key lấy từ Google AI Studio. Key chỉ lưu trong trình duyệt này, không nằm trong code, file xuất hay dữ liệu đồng bộ.":"Paste a key from Google AI Studio. It is stored only in this browser, never in the code, exports or synced data.","API key":"API key","Hiện":"Show","Ẩn":"Hide","Tên model":"Model name","Tên model Gemini":"Gemini model name","Chép đúng tên model trong AI Studio. Nên dùng model Flash hoặc Flash-Lite của gói miễn phí.":"Copy the exact model name from AI Studio. Flash or Flash-Lite models on the free tier work well.","Kiểm tra key":"Test key","Lấy danh sách model":"Get model list","Đang hỏi Google":"Asking Google","Key này chưa có model văn bản nào.":"This key has no text models.","Tên model phải là mã đầy đủ, ví dụ dạng gemini-…-flash-lite, không phải chữ \"Flash\". Bấm \"Lấy danh sách model\" để trang tự hỏi Google và chọn model Flash-Lite hoặc Flash.":"The model name must be the full ID, like gemini-…-flash-lite, not just \"Flash\". Press \"Get model list\" to let the page ask Google and pick a Flash-Lite or Flash model.","Xoá key":"Delete key","Đã lưu key trên trình duyệt này.":"Key saved in this browser.","Đã xoá key.":"Key deleted.","Chưa có key.":"No key yet.","Đang thử":"Testing","Gemini trả lời lạ, thử model khác.":"Unexpected reply from Gemini, try another model.","Hết hạn mức miễn phí, thử lại sau.":"Free quota used up, try later.","Key không hợp lệ hoặc bị chặn.":"Key invalid or blocked.","Không gọi được Gemini.":"Couldn't reach Gemini.","Gemini báo hết hạn mức miễn phí, thử lại sau.":"Gemini free quota used up, try later.","Key Gemini không hợp lệ hoặc bị chặn.":"Gemini key invalid or blocked.","Không tìm thấy model, kiểm tra tên model.":"Model not found, check the model name.","Cách lấy key an toàn":"How to get a key safely","Giới hạn AI mỗi ngày":"Daily AI limit","AI chỉ được gọi khi chấm câu tự do, tạo bài nghe và tự điền từ mới. Hết lượt thì trang tự chấm bằng câu mẫu. Đặt 0 để tắt hẳn AI.":"AI is only called to grade free sentences, write listening passages and fill in new words. When the limit is reached the page checks against example sentences. Set 0 to turn AI off.","Số lượt AI mỗi ngày":"AI calls per day","Đã hết lượt AI hôm nay, đổi giới hạn trong Giọng đọc & dữ liệu.":"Today's AI limit is used up; change it in Voice & data.","Hết lượt AI hôm nay, so với câu mẫu để kiểm tra ngữ pháp.":"AI limit reached today; compare with the example to check grammar.","nghe rồi nói lại":"listen and repeat","nói từ tiếng Anh":"say the English word","đọc to câu":"read the sentence aloud","nghe và nói theo câu":"listen and repeat the sentence","nói câu tiếng Anh":"say it in English","Nghe mẫu":"Model","Nói từ tiếng Anh có nghĩa này.":"Say the English word with this meaning.","Nghe rồi nói lại cả câu.":"Listen, then repeat the whole sentence.","Hiện câu":"Show sentence","Thử bật micro lại":"Try the mic again","Nói câu này bằng tiếng Anh, phải có từ mới.":"Say this in English, using the new word.","Bấm để nói":"Tap to speak","Bấm micro rồi nói":"Tap the mic and speak","Bấm micro rồi nói · được nói 2 lần":"Tap the mic and speak · 2 tries","Đang nghe… nói xong bấm lại micro":"Listening… tap the mic again when done","Đang nghe… cứ nói, máy tự dừng khi bạn ngừng":"Listening… it stops when you stop talking","Đang xử lý…":"Processing…","Bấm micro để nói lại":"Tap the mic to try again","Chưa nghe thấy gì, thử lại nhé.":"Didn't hear anything, try again.","Không nghe rõ, thử lại nhé.":"Couldn't hear clearly, try again.","Bạn chưa cho phép đọc chính tả.":"Dictation was not allowed.","Chưa bật được micro, thử lại.":"Couldn't start the mic, try again.","Máy nghe được":"Heard","Theo mục":"By topic","Đã lưu vào lưu trữ":"Saved to archive","Nghe câu":"Play sentence","Nghe cả câu":"Play sentence","Hỏi":"Ask","Hỏi thêm về từ hoặc câu này…":"Ask more about this word or sentence…","Cho thêm 2 ví dụ":"Give 2 more examples","Phân biệt với từ dễ nhầm":"Compare with look-alike words","Cách dùng và ngữ pháp":"Usage and grammar","Mẹo nhớ từ này":"A memory tip","AI đang trả lời":"AI is answering","✨ AI xếp mục":"✨ AI topic sort","✨ AI điền thông tin":"✨ AI fill in","AI xếp mục cho từ":"AI sorts words into topics","AI điền thông tin cho từ":"AI fills in word details","Xếp mục":"Sort","Hoàn tác":"Undo","Đã hoàn tác.":"Undone.","Cho phép AI tạo mục mới":"Let AI create new topics","Điền bằng AI":"Fill with AI","Những từ nào":"Which words","Điền gì":"What to fill","Từ đồng nghĩa (cho từ chưa có)":"Synonyms (for words without them)","Đồng nghĩa:":"Synonyms:","Xoá từ này":"Delete this word","mục mới":"new topic","Vì sao sai? Hỏi AI":"Why was I wrong? Ask AI","AI đang xem câu trả lời của bạn":"AI is looking at your answer","Không gọi được AI, thử lại sau.":"Could not reach the AI, try again later.","Thêm vào từ điển":"Add to dictionary","Thêm từ vào từ điển":"Add word to dictionary","AI đang điền nghĩa":"AI is filling in the meaning","Chỉ nhập chữ tiếng Anh.":"English letters only.","Mục":"Topic","Theo nhóm học":"By study group","Cách chia từ":"How words are grouped","Thuộc nhóm học":"Study group","Nhóm học":"Study groups","Chưa xếp nhóm":"No group","+ Tạo nhóm mới…":"+ New group…","+ Tạo nhóm mới":"+ New group","Tên nhóm":"Group name","Học từ ngày":"From","Đến ngày":"To","Đưa vào nhóm học":"Move to group","Đưa từ vào nhóm học":"Move words to a study group","Chuyển":"Move","Chưa có nhóm học nào.":"No study groups yet.","Xoá?":"Delete?","Xoá nhóm":"Delete group","Chọn nhóm học, hoặc mở nhóm để chọn từng từ":"Pick a study group, or open it to pick single words","Lịch sử học":"History","Học hôm nay":"Today's lesson","Kiểm tra nghe":"Listening test","Ôn các từ đã chọn":"Selected words","dừng giữa chừng":"stopped early","Chưa có lần nào ở mục này.":"Nothing here yet.","Chưa có lịch sử. Làm xong (hoặc dừng giữa chừng) một bài ôn tập hay bài kiểm tra là sẽ thấy ở đây.":"No history yet. Finish (or stop) a practice or a test and it will show up here.","Bài này được làm trước khi có lịch sử chi tiết nên không có danh sách từ.":"This was done before detailed history existed, so there is no word list.","Chủ nhật":"Sunday","Thứ Hai":"Monday","Thứ Ba":"Tuesday","Thứ Tư":"Wednesday","Thứ Năm":"Thursday","Thứ Sáu":"Friday","Thứ Bảy":"Saturday","Kiểm tra lại":"Check again","Máy nghe được · nghe sai thì sửa lại":"Heard · fix it if it misheard you","Bấm micro rồi nói, hoặc gõ vào đây":"Tap the mic and speak, or type here","Máy nghe sai thì sửa chữ, rồi bấm Kiểm tra":"Fix the text if it misheard you, then press Check","Câu mẫu":"Model sentence","Cần nói":"Target","Phát âm tốt!":"Good pronunciation!","Gần đúng, nói rõ hơn chút":"Close, speak a bit more clearly","Lần này đúng rồi!":"Got it this time!","Vẫn chưa đúng":"Still not right","Nghe mẫu rồi thử lại nhé.":"Listen to the model and try again.","Chưa đúng, còn 1 lượt nói":"Not right, 1 try left","Bỏ qua câu nói":"Skip","Xem đáp án":"Show answer","Chưa được":"Not yet","Tạm được":"Okay","Tốt":"Good","Tốt lắm!":"Great!","Cần luyện thêm":"Needs practice","Bấm micro để thử lại.":"Tap the mic to try again.","Nghe mẫu rồi nói lại từ, đọc to câu ví dụ.":"Hear the model and repeat the word; read example sentences aloud.","Nhìn nghĩa tiếng Việt rồi nói từ tiếng Anh, đọc to câu ví dụ.":"See the Vietnamese meaning and say the English word; read examples aloud.","Nói từ từ nghĩa, nghe rồi nói theo cả câu ở tốc độ tự nhiên, nhìn câu Việt nói câu Anh.":"Say words from meanings, repeat whole sentences at natural speed, say Vietnamese sentences in English.","chưa nghe":"not heard","Ôn hôm nay":"Review today","Ôn ngày mai":"Review tomorrow","Gần nhất":"Latest"};
 const t2=x=>tx(x)||x;
 const tx=s=>{
   if(EN[s])return EN[s];
   let m;
   const R=[[/^(\d{4}-\d\d-\d\d): (\d+) câu$/,"$1: $2 answers"],[/^Tuần (\d+\/\d+ – \d+\/\d+)$/,"Week $1"],[/^(.+ · \d+\/\d+ – \d+\/\d+)( · đang học| \(đang học\))$/,(a,b,c)=>b+(c.includes("(")?" (now)":" · now")],[/^Đủ (\d+) từ mới hôm nay, mai học tiếp$/,"$1 new words done today, more tomorrow"],[/^từ mới \((\d+) từ\/ngày\)$/,"new words ($1 a day)"],
     [/^(\d+) từ · đã học (\d+)(.*)$/,(a,b,c,d)=>`${b} words · ${c} learned`+d.replace(" · đang học"," · now").replace(" · đã qua"," · past").replace(" · sắp tới"," · upcoming")],[/^Chọn (\d+) từ để ôn$/,"Select $1 words"],[/^Đã chuyển (\d+) từ vào (.+)\.$/,"Moved $1 words to $2."],
-    [/^(\d+) (giờ|phút|giây)( (\d+) (phút|giây))?$/,(a,b,c,d,e,f)=>b+" "+{giờ:"h",phút:"min",giây:"s"}[c]+(d?" "+e+" "+{phút:"min",giây:"s"}[f]:"")],[/^Sai \((\d+)\)$/,"Wrong ($1)"],[/^Đúng \((\d+)\)$/,"Right ($1)"],[/^Ôn lại cả (\d+) từ$/,"Practise all $1 words"],
+    [/^(\d+) (giờ|phút|giây)( (\d+) (phút|giây))?$/,(a,b,c,d,e,f)=>b+" "+{giờ:"h",phút:"min",giây:"s"}[c]+(d?" "+e+" "+{phút:"min",giây:"s"}[f]:"")],[/^Sai \((\d+)\)$/,"Wrong ($1)"],[/^Xem lời giải thích AI \((\d+)\)$/,"See AI explanation ($1)"],[/^Đúng \((\d+)\)$/,"Right ($1)"],[/^Ôn lại cả (\d+) từ$/,"Practise all $1 words"],
     [/^(Chủ nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (.+)$/,(a,b,c)=>EN[b]+", "+c],[/^(\d+) (nhóm) · (\d+) (câu hỏi|từ sẽ được ôn)(.*)$/,(a,b,c,d,e,f)=>`${b} groups · ${d} ${e==="câu hỏi"?"questions":"words to practise"}`+(f?t2(f.trim()):"")],[/^Khả năng nhớ lúc này (\d+)%$/,"Recall chance now $1%"],[/^Khoảng (\d+) phút$/,"About $1 min"],[/^(\d+) từ$/,"$1 words"],
     [/^Mới (\d+)$/,"New $1"],[/^Đang nhớ (\d+)$/,"Learning $1"],[/^Khá chắc (\d+)$/,"Fairly sure $1"],[/^Vững \(3 tuần\+\) (\d+)$/,"Solid (3+ weeks) $1"],
     [/^Gồm (\d+) từ đã học, (\d+) từ bạn thêm, (\d+) ngày học và (\d+) bài kiểm tra\.$/,"Includes $1 learned words, $2 added words, $3 study days and $4 tests."],
